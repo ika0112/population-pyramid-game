@@ -1,0 +1,6059 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>人口ピラミッド体験ボードゲーム デジタル版</title>
+  <style>
+:root {
+  --bg-dark: #0f172a;
+  --bg-panel: #1e293b;
+  --bg-card: #283548;
+  --bg-card-hover: #334155;
+  --border-color: #3b4c66;
+  --text-main: #f8fafc;
+  --text-sub: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  /* プレイヤーテーマカラー */
+  --p1-color: #3b82f6;
+  --p1-light: #60a5fa;
+  --p1-bg: rgba(59, 130, 246, 0.16);
+
+  --p2-color: #f97316;
+  --p2-light: #fb923c;
+  --p2-bg: rgba(249, 115, 22, 0.16);
+
+  --p3-color: #10b981;
+  --p3-light: #34d399;
+  --p3-bg: rgba(16, 185, 129, 0.16);
+
+  /* アクセントカラー */
+  --gold: #f59e0b;
+  --danger: #ef4444;
+  --success: #22c55e;
+  --purple: #a855f7;
+  --pool-color: #64748b;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif;
+  background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
+  color: var(--text-main);
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==================== ヘッダー ==================== */
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 24px;
+  background: rgba(15, 23, 42, 0.92);
+  border-bottom: 1px solid var(--border-color);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  backdrop-filter: blur(8px);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.game-logo {
+  font-size: 2rem;
+}
+
+.game-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #ffffff;
+}
+
+.game-subtitle {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.header-right {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.nav-btn {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.nav-btn:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--p1-light);
+}
+
+.nav-btn-danger {
+  border-color: rgba(239, 68, 68, 0.5);
+  color: #fca5a5;
+}
+
+.nav-btn-danger:hover {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: var(--danger);
+}
+
+/* ==================== スクリーン切り替え ==================== */
+.screen {
+  display: none;
+  padding: 18px 24px 36px;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.screen.active {
+  display: block;
+}
+
+/* ==================== 1. セットアップ画面 ==================== */
+.setup-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.setup-hero {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(16, 185, 129, 0.15));
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 20px 24px;
+  text-align: center;
+}
+
+.hero-badge {
+  display: inline-block;
+  background: var(--gold);
+  color: #0f172a;
+  font-weight: 800;
+  font-size: 0.75rem;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.setup-hero h2 {
+  font-size: 1.5rem;
+  margin-bottom: 8px;
+}
+
+.setup-hero p {
+  font-size: 0.92rem;
+  color: var(--text-sub);
+}
+
+.setup-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 20px;
+}
+
+@media (max-width: 980px) {
+  .setup-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.setup-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.setup-card h3 {
+  font-size: 1.1rem;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 8px;
+}
+
+.setup-hint {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.mode-preset-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.preset-btn {
+  padding: 10px 12px;
+  background: var(--bg-card);
+  color: var(--text-sub);
+  border: 2px solid var(--border-color);
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.preset-btn.active {
+  border-color: var(--p1-light);
+  background: rgba(59, 130, 246, 0.2);
+  color: #fff;
+}
+
+.player-setup-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.player-setup-row {
+  display: grid;
+  grid-template-columns: 42px 1fr 180px;
+  gap: 10px;
+  align-items: center;
+  background: var(--bg-card);
+  padding: 10px 12px;
+  border-radius: 10px;
+  border-left: 4px solid transparent;
+}
+
+.player-setup-row.p1-theme { border-left-color: var(--p1-color); }
+.player-setup-row.p2-theme { border-left-color: var(--p2-color); }
+.player-setup-row.p3-theme { border-left-color: var(--p3-color); }
+
+.player-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.85rem;
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: #fff;
+}
+
+.p1-bg { background: var(--p1-color); }
+.p2-bg { background: var(--p2-color); }
+.p3-bg { background: var(--p3-color); }
+
+.player-name-input,
+.player-type-select {
+  background: #0f172a;
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 0.9rem;
+}
+
+.rule-summary-box {
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 0.84rem;
+  color: var(--text-sub);
+}
+
+.rule-summary-box h4 {
+  margin-bottom: 6px;
+  color: var(--gold);
+}
+
+.rule-summary-box ul {
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* ピラミッド環境選択 */
+.pyramid-select-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pyramid-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--bg-card);
+  border: 2px solid var(--border-color);
+  border-radius: 10px;
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.pyramid-option:hover {
+  background: var(--bg-card-hover);
+}
+
+.pyramid-option.selected {
+  border-color: var(--gold);
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.pyramid-option input[type="radio"] {
+  margin-top: 4px;
+  accent-color: var(--gold);
+  transform: scale(1.2);
+}
+
+.pyramid-option-body {
+  flex: 1;
+}
+
+.pyramid-option-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.pyramid-option-title {
+  font-weight: 800;
+  font-size: 0.98rem;
+}
+
+.pyramid-total-badge {
+  font-size: 0.75rem;
+  background: rgba(255, 255, 255, 0.12);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.pyramid-option-desc {
+  font-size: 0.82rem;
+  color: var(--text-sub);
+  margin-bottom: 6px;
+}
+
+.mini-pyramid-bars {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.mini-pyramid-bars span {
+  background: rgba(15, 23, 42, 0.7);
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.mini-pyramid-bars b {
+  color: var(--gold);
+}
+
+/* ボタン共通 */
+.btn-primary {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #fff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 0.95rem;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+  transition: all 0.15s ease;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-secondary:hover {
+  background: var(--bg-card-hover);
+}
+
+.btn-large {
+  padding: 14px 26px;
+  font-size: 1.05rem;
+}
+
+.btn-sm {
+  padding: 5px 10px;
+  font-size: 0.78rem;
+}
+
+/* ==================== 2. メインゲーム画面（シンプル集中レイアウト） ==================== */
+.focused-status-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 14px 20px;
+  margin-bottom: 14px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+.focused-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.focused-turn-Area {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.turn-badge {
+  background: var(--gold);
+  color: #0f172a;
+  font-weight: 900;
+  font-size: 1.1rem;
+  padding: 6px 16px;
+  border-radius: 8px;
+}
+
+.active-player-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  font-size: 0.92rem;
+  padding: 5px 14px;
+  border-radius: 999px;
+  color: #fff;
+}
+
+.ruling-mini-badge {
+  background: rgba(15, 23, 42, 0.7);
+  color: #fde047;
+  font-size: 0.74rem;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--gold);
+}
+
+.final-turn-alert {
+  background: rgba(239, 68, 68, 0.22);
+  border: 1px solid var(--danger);
+  color: #fca5a5;
+  font-weight: 800;
+  font-size: 0.88rem;
+  padding: 5px 12px;
+  border-radius: 8px;
+  animation: pulseAlert 1.2s infinite alternate;
+}
+
+@keyframes pulseAlert {
+  from { opacity: 0.75; transform: scale(0.99); }
+  to { opacity: 1; transform: scale(1.02); }
+}
+
+.focused-finance-cards {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.finance-stat-card {
+  background: #0f172a;
+  border: 2px solid var(--border-color);
+  border-radius: 12px;
+  padding: 8px 16px;
+  min-width: 170px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.finance-stat-card.supporters-card {
+  border-color: rgba(16, 185, 129, 0.55);
+  min-width: 280px;
+}
+
+.supporters-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.sup-age-breakdown {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.sup-age-chip {
+  font-size: 0.72rem;
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: var(--text-muted);
+  padding: 1px 6px;
+  border-radius: 5px;
+}
+
+.sup-age-chip.has-sup {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #d1fae5;
+}
+
+.sup-age-chip.has-sup b {
+  color: #fff;
+  font-weight: 900;
+}
+
+.sup-age-chip.is-dom {
+  border-color: var(--gold);
+  background: rgba(245, 158, 11, 0.2);
+  color: #fde68a;
+}
+
+.finance-stat-card.budget-card {
+  border-color: rgba(245, 158, 11, 0.55);
+}
+
+.finance-stat-card.upkeep-card {
+  border-color: rgba(59, 130, 246, 0.55);
+}
+
+.finance-stat-label {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.finance-stat-value-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.finance-stat-value {
+  font-size: 1.6rem;
+  font-weight: 900;
+  line-height: 1.1;
+  color: #fde047;
+}
+
+.supporters-card .finance-stat-value {
+  color: #34d399;
+}
+
+.upkeep-card .finance-stat-value {
+  color: #93c5fd;
+}
+
+.finance-stat-value.danger-val {
+  color: #f87171;
+}
+
+.finance-stat-value.income-val {
+  color: #4ade80;
+}
+
+.finance-stat-unit {
+  font-size: 0.85rem;
+  color: var(--text-sub);
+  font-weight: 700;
+}
+
+/* 対戦相手の支持者数・残金バー */
+.opponents-status-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 10px;
+}
+
+@media (max-width: 720px) {
+  .opponents-status-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.opponent-mini-card {
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--border-color);
+  border-radius: 10px;
+  padding: 8px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.opp-card-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.opp-age-breakdown {
+  margin-top: 0;
+  padding-top: 5px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+}
+
+.opponent-mini-card.p1-border-left { border-left-color: var(--p1-color); }
+.opponent-mini-card.p2-border-left { border-left-color: var(--p2-color); }
+.opponent-mini-card.p3-border-left { border-left-color: var(--p3-color); }
+
+.opponent-mini-card.opp-bankrupt {
+  opacity: 0.55;
+  border-color: var(--danger);
+}
+
+.opp-name-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.opp-name {
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+
+.opp-ruling-tag {
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: rgba(245, 158, 11, 0.2);
+  color: #fde047;
+  border: 1px solid var(--gold);
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+
+.opp-bankrupt-tag {
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: var(--danger);
+  color: #fff;
+  padding: 1px 7px;
+  border-radius: 6px;
+}
+
+.opp-stats-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.opp-stat-pill {
+  background: var(--bg-card);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 0.84rem;
+  color: var(--text-sub);
+}
+
+.opp-stat-pill strong {
+  color: #fff;
+  font-size: 0.98rem;
+  margin: 0 2px;
+}
+
+.opp-stat-pill strong.low-budget {
+  color: #f87171;
+}
+
+.turn-card-effect-detail {
+  background: rgba(15, 23, 42, 0.85);
+  padding: 12px 18px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  font-size: 0.94rem;
+  width: 100%;
+  max-width: 680px;
+  text-align: left;
+}
+
+.bash-results-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bash-report-item {
+  background: rgba(30, 41, 59, 0.9);
+  border-left: 4px solid var(--gold);
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+
+/* ==================== 有権者プールの残数（図形＋数字ピラミッド） ==================== */
+.board-panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 16px 20px;
+}
+
+.focused-pyramid-panel {
+  margin-bottom: 14px;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.panel-header h2 {
+  font-size: 1.1rem;
+  font-weight: 900;
+}
+
+.pool-total-badge {
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  color: #fde68a;
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.pool-total-badge strong {
+  font-size: 1.15rem;
+  color: #fff;
+}
+
+.pyramid-rows-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pyramid-visual-row {
+  display: grid;
+  grid-template-columns: 135px 1fr 270px 100px;
+  align-items: center;
+  gap: 14px;
+  background: var(--bg-card);
+  border: 2px solid var(--border-color);
+  border-radius: 10px;
+  padding: 10px 16px;
+  transition: all 0.25s ease;
+}
+
+.pyramid-visual-row.dom-row-p1 {
+  border-color: rgba(59, 130, 246, 0.75);
+  background: linear-gradient(90deg, rgba(30, 41, 59, 0.95) 0%, rgba(59, 130, 246, 0.14) 100%);
+  box-shadow: inset 4px 0 0 var(--p1-color);
+}
+
+.pyramid-visual-row.dom-row-p2 {
+  border-color: rgba(249, 115, 22, 0.75);
+  background: linear-gradient(90deg, rgba(30, 41, 59, 0.95) 0%, rgba(249, 115, 22, 0.14) 100%);
+  box-shadow: inset 4px 0 0 var(--p2-color);
+}
+
+.pyramid-visual-row.dom-row-p3 {
+  border-color: rgba(16, 185, 129, 0.75);
+  background: linear-gradient(90deg, rgba(30, 41, 59, 0.95) 0%, rgba(16, 185, 129, 0.14) 100%);
+  box-shadow: inset 4px 0 0 var(--p3-color);
+}
+
+.pyramid-visual-row.row-empty {
+  background: rgba(15, 23, 42, 0.6);
+  border-style: dashed;
+  opacity: 0.78;
+}
+
+@media (max-width: 960px) {
+  .pyramid-visual-row {
+    grid-template-columns: 100px 1fr;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+}
+
+/* 政党色（世代別地盤）専用カラム */
+.pyramid-party-col {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: rgba(15, 23, 42, 0.75);
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.party-color-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.party-color-banner.p1-party-banner {
+  background: rgba(59, 130, 246, 0.28);
+  border: 1px solid var(--p1-light);
+  color: #dbeafe;
+}
+
+.party-color-banner.p2-party-banner {
+  background: rgba(249, 115, 22, 0.28);
+  border: 1px solid var(--p2-light);
+  color: #ffedd5;
+}
+
+.party-color-banner.p3-party-banner {
+  background: rgba(16, 185, 129, 0.28);
+  border: 1px solid var(--p3-light);
+  color: #d1fae5;
+}
+
+.party-color-banner.tied-party-banner {
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px dashed rgba(245, 158, 11, 0.55);
+  color: #fde68a;
+}
+
+.party-color-banner.none-party-banner {
+  background: rgba(100, 116, 139, 0.18);
+  border: 1px dashed rgba(148, 163, 184, 0.3);
+  color: var(--text-muted);
+}
+
+.party-sup-compare {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.party-sup-pill {
+  font-size: 0.73rem;
+  text-align: center;
+  padding: 2px 4px;
+  border-radius: 5px;
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--text-sub);
+}
+
+.party-sup-pill.is-dom-pill.p1-pill {
+  background: var(--p1-color);
+  border-color: #93c5fd;
+  color: #fff;
+  font-weight: 900;
+}
+
+.party-sup-pill.is-dom-pill.p2-pill {
+  background: var(--p2-color);
+  border-color: #fdba74;
+  color: #fff;
+  font-weight: 900;
+}
+
+.party-sup-pill.is-dom-pill.p3-pill {
+  background: var(--p3-color);
+  border-color: #6ee7b7;
+  color: #fff;
+  font-weight: 900;
+}
+
+.party-dom-hint {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+/* 最終換算スコアカード・手札期待損益・チュートリアル用スタイル */
+.finance-stat-card.total-score-card {
+  border-color: var(--gold);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(15, 23, 42, 0.95));
+  min-width: 245px;
+}
+
+.total-score-card .finance-stat-value {
+  color: #fde047;
+  font-size: 1.75rem;
+}
+
+.score-rank-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #0f172a;
+}
+
+.score-formula-sub {
+  font-size: 0.74rem;
+  color: #fef08a;
+  margin-top: 4px;
+  line-height: 1.35;
+}
+
+.budget-conv-sub {
+  font-size: 0.73rem;
+  color: var(--text-sub);
+  margin-top: 3px;
+}
+
+.card-eval-box {
+  border-radius: 8px;
+  padding: 7px 9px;
+  font-size: 0.76rem;
+  line-height: 1.38;
+  margin-top: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.card-eval-box.eval-positive {
+  background: rgba(34, 197, 94, 0.14);
+  border-color: rgba(34, 197, 94, 0.5);
+  color: #dcfce7;
+}
+
+.card-eval-box.eval-neutral {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #fef3c7;
+}
+
+.card-eval-box.eval-negative {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.5);
+  color: #fee2e2;
+}
+
+.card-eval-box.eval-final-bonus {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(16, 185, 129, 0.22));
+  border: 1px solid var(--gold);
+  color: #fff;
+}
+
+.policy-card.tutorial-recommended-card {
+  border-color: #22c55e !important;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.35), 0 8px 24px rgba(34, 197, 94, 0.25) !important;
+}
+
+.tutorial-rec-ribbon {
+  background: linear-gradient(90deg, #16a34a, #22c55e);
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 900;
+  padding: 3px 8px;
+  border-radius: 6px;
+  margin-bottom: 6px;
+  display: inline-block;
+}
+
+/* チュートリアルコーチパネル */
+.tutorial-coach-panel {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.24), rgba(16, 185, 129, 0.18));
+  border: 2px solid #38bdf8;
+  border-radius: 14px;
+  padding: 14px 18px;
+  margin-bottom: 14px;
+  box-shadow: 0 8px 24px rgba(2, 132, 199, 0.25);
+}
+
+.tutorial-coach-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.tutorial-step-badge {
+  background: #38bdf8;
+  color: #0f172a;
+  font-weight: 900;
+  font-size: 0.8rem;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.tutorial-coach-title {
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #fff;
+}
+
+.tutorial-coach-body {
+  font-size: 0.88rem;
+  color: #f1f5f9;
+  line-height: 1.55;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+.tutorial-action-callout {
+  margin-top: 8px;
+  padding: 7px 12px;
+  background: rgba(245, 158, 11, 0.2);
+  border-left: 4px solid var(--gold);
+  border-radius: 6px;
+  color: #fde68a;
+  font-weight: 800;
+  font-size: 0.86rem;
+}
+
+.pyramid-age-col {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.age-badge {
+  font-weight: 900;
+  font-size: 0.88rem;
+  background: #0f172a;
+  color: #fff;
+  padding: 4px 10px;
+  border-radius: 6px;
+  min-width: 64px;
+  text-align: center;
+  border: 1px solid var(--border-color);
+}
+
+.age-sub-label {
+  font-size: 0.82rem;
+  color: var(--text-sub);
+  font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  .age-sub-label {
+    display: none;
+  }
+}
+
+/* 世代別テーマカラー（図形用） */
+.age-badge.tier-60 { border-color: #f59e0b; color: #fde68a; }
+.age-badge.tier-50 { border-color: #eab308; color: #fef08a; }
+.age-badge.tier-40 { border-color: #10b981; color: #a7f3d0; }
+.age-badge.tier-30 { border-color: #06b6d4; color: #a5f3fc; }
+.age-badge.tier-20 { border-color: #3b82f6; color: #bfdbfe; }
+
+/* 中央：ピラミッド図形バー ＋ 人型アイコン列 */
+.pyramid-shape-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.pyramid-center-track {
+  width: 100%;
+  height: 12px;
+  background: rgba(15, 23, 42, 0.85);
+  border-radius: 999px;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.pyramid-center-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pyramid-center-fill.tier-60 { background: linear-gradient(90deg, #d97706, #fbbf24, #d97706); }
+.pyramid-center-fill.tier-50 { background: linear-gradient(90deg, #ca8a04, #facc15, #ca8a04); }
+.pyramid-center-fill.tier-40 { background: linear-gradient(90deg, #059669, #34d399, #059669); }
+.pyramid-center-fill.tier-30 { background: linear-gradient(90deg, #0891b2, #22d3ee, #0891b2); }
+.pyramid-center-fill.tier-20 { background: linear-gradient(90deg, #2563eb, #60a5fa, #2563eb); }
+
+/* 個別の有権者人型図形トークン */
+.voter-tokens-row {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.voter-figure {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  transition: all 0.25s ease;
+}
+
+.voter-figure svg {
+  fill: currentColor;
+}
+
+.voter-figure.filled {
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.voter-figure.filled.tier-60 { color: #fbbf24; border-color: rgba(251, 191, 36, 0.45); }
+.voter-figure.filled.tier-50 { color: #facc15; border-color: rgba(250, 204, 21, 0.45); }
+.voter-figure.filled.tier-40 { color: #34d399; border-color: rgba(52, 211, 153, 0.45); }
+.voter-figure.filled.tier-30 { color: #22d3ee; border-color: rgba(34, 211, 238, 0.45); }
+.voter-figure.filled.tier-20 { color: #60a5fa; border-color: rgba(96, 165, 250, 0.45); }
+
+.voter-figure.depleted {
+  color: rgba(148, 163, 184, 0.18);
+  border: 1px dashed rgba(148, 163, 184, 0.22);
+  background: transparent;
+  transform: scale(0.88);
+}
+
+/* 右側：プールの残数（数字） */
+.pyramid-number-col {
+  text-align: right;
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 3px;
+}
+
+.pool-num-val {
+  font-size: 1.55rem;
+  font-weight: 900;
+  color: #fff;
+  line-height: 1;
+}
+
+.pool-num-unit {
+  font-size: 0.85rem;
+  color: var(--text-sub);
+  font-weight: 700;
+}
+
+.pool-empty-badge {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.18);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+/* ==================== 下部アクション＆手札ドック ==================== */
+.action-dock {
+  background: var(--bg-panel);
+  border: 2px solid var(--p1-color);
+  border-radius: 14px;
+  padding: 14px 18px;
+  margin-bottom: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.action-dock-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 8px;
+}
+
+.action-phase-title {
+  font-size: 1.08rem;
+  font-weight: 900;
+  color: #fff;
+}
+
+.action-phase-desc {
+  font-size: 0.85rem;
+  color: var(--text-sub);
+}
+
+.upkeep-summary-banner {
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  color: #d1fae5;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 0.86rem;
+  margin-bottom: 10px;
+}
+
+/* 手札カード一覧（シンプル版） */
+.permanent-hand-section {
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.permanent-hand-header {
+  font-size: 0.94rem;
+  margin-bottom: 10px;
+  color: #f8fafc;
+}
+
+.hand-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px;
+}
+
+.policy-card {
+  background: linear-gradient(180deg, #283548 0%, #1e293b 100%);
+  border: 2px solid var(--border-color);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  position: relative;
+}
+
+.policy-card.interactive-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--gold);
+  box-shadow: 0 8px 20px rgba(245, 158, 11, 0.22);
+}
+
+.policy-card.readonly-card {
+  opacity: 0.82;
+  cursor: default;
+}
+
+.policy-card.pass-card {
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  border-style: dashed;
+}
+
+.policy-card.danger-card {
+  border-color: rgba(239, 68, 68, 0.65);
+}
+
+.card-name {
+  font-size: 1.12rem;
+  font-weight: 900;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.card-policy-desc {
+  font-size: 0.76rem;
+  color: var(--text-sub);
+  line-height: 1.38;
+  margin-bottom: 7px;
+}
+
+.card-gain-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.card-gain-pill {
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fde68a;
+  font-size: 0.82rem;
+  padding: 3px 9px;
+  border-radius: 6px;
+}
+
+.card-gain-pill b {
+  color: #fff;
+  font-weight: 900;
+}
+
+.card-special-effect {
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-sub);
+  font-size: 0.82rem;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
+.card-costs-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: rgba(15, 23, 42, 0.75);
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+}
+
+.cost-item span {
+  display: block;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.cost-item strong {
+  font-size: 0.92rem;
+}
+
+.cost-plus { color: #fca5a5; }
+.cost-gain { color: #4ade80; }
+
+.card-footer-note {
+  font-size: 0.74rem;
+  color: var(--text-sub);
+  margin-top: 6px;
+}
+
+.bankrupt-warn-tag {
+  color: #f87171;
+  font-weight: 800;
+}
+
+/* フェーズ結果レポートボックス */
+.phase-report-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.revealed-cards-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+@media (max-width: 850px) {
+  .revealed-cards-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.revealed-card-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-top: 4px solid transparent;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.revealed-card-box.p1-top { border-top-color: var(--p1-color); }
+.revealed-card-box.p2-top { border-top-color: var(--p2-color); }
+.revealed-card-box.p3-top { border-top-color: var(--p3-color); }
+
+.gained-age-pills-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 4px;
+}
+
+.gained-age-pill {
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  color: #a7f3d0;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+}
+
+.gained-age-pill b {
+  color: #fff;
+  font-weight: 900;
+}
+
+.gained-age-pill.zero-gain {
+  background: rgba(148, 163, 184, 0.14);
+  border-color: rgba(148, 163, 184, 0.35);
+  color: var(--text-muted);
+}
+
+.conflict-explain-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.alloc-explain-box {
+  background: rgba(249, 115, 22, 0.12);
+  border: 1px solid rgba(249, 115, 22, 0.45);
+  border-left: 5px solid #f97316;
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 0.86rem;
+}
+
+.alloc-explain-box.depleted-explain {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.4);
+  border-left-color: #ef4444;
+}
+
+.alloc-explain-title {
+  font-weight: 900;
+  font-size: 0.96rem;
+  color: #fde047;
+  margin-bottom: 6px;
+}
+
+.alloc-explain-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--text-main);
+}
+
+.alloc-calc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: rgba(15, 23, 42, 0.65);
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin-top: 2px;
+}
+
+.alloc-calc-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.84rem;
+}
+
+.rounding-tag {
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fde68a;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.allocation-breakdown-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.alloc-item {
+  background: rgba(15, 23, 42, 0.7);
+  border-left: 4px solid var(--gold);
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+
+.alloc-item.conflict {
+  border-left-color: #f97316;
+  background: rgba(249, 115, 22, 0.12);
+}
+
+/* ターンカード演出ボックス */
+.turn-card-reveal-box {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(30, 41, 59, 0.95));
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  padding: 16px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.turn-card-badge {
+  background: var(--gold);
+  color: #0f172a;
+  font-weight: 900;
+  font-size: 0.78rem;
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+.turn-card-title {
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: #fde047;
+}
+
+/* ==================== ログパネル ==================== */
+.log-panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+.log-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.log-list {
+  max-height: 150px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8rem;
+}
+
+.log-entry {
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.55);
+  color: var(--text-sub);
+}
+
+.log-entry.important {
+  border-left: 3px solid var(--gold);
+  color: #fff;
+}
+
+.log-entry.danger {
+  border-left: 3px solid var(--danger);
+  color: #fca5a5;
+}
+
+/* ==================== モーダル共通 ==================== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.82);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 20px;
+}
+
+.modal-box {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 24px;
+  max-width: 640px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.modal-small { max-width: 460px; text-align: center; }
+.modal-large { max-width: 860px; }
+.modal-xlarge { max-width: 1060px; }
+
+.modal-icon {
+  font-size: 2.6rem;
+}
+
+.modal-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 10px;
+}
+
+.modal-close-btn {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.target-btn-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 8px 0;
+}
+
+/* 与党たたき2択 */
+.bash-choice-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 600px) {
+  .bash-choice-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.bash-choice-btn {
+  background: var(--bg-card);
+  border: 2px solid var(--border-color);
+  border-radius: 12px;
+  padding: 16px;
+  color: var(--text-main);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  transition: all 0.15s;
+}
+
+.bash-choice-btn:hover {
+  border-color: var(--gold);
+  background: var(--bg-card-hover);
+  transform: translateY(-2px);
+}
+
+.choice-icon { font-size: 2rem; }
+.choice-title { font-weight: 900; font-size: 1rem; color: #fde047; }
+.choice-sub { font-size: 0.78rem; color: var(--text-sub); }
+
+/* じゃんけんステージ */
+.janken-stage {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+
+.janken-player-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 12px 18px;
+  text-align: center;
+  min-width: 140px;
+}
+
+.janken-hand-emoji {
+  font-size: 2.5rem;
+  margin: 6px 0;
+}
+
+.janken-controls {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* 按分分配シミュレーター */
+.sim-controls-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+@media (max-width: 780px) {
+  .sim-controls-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.sim-input-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.sim-input-card.p1-border { border-top: 3px solid var(--p1-color); }
+.sim-input-card.p2-border { border-top: 3px solid var(--p2-color); }
+.sim-input-card.p3-border { border-top: 3px solid var(--p3-color); }
+
+.sim-input-card label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.sim-input-card input {
+  width: 100%;
+  background: #0f172a;
+  color: #fff;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.sim-dual-input {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.sim-preset-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+}
+
+.sim-result-box {
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 14px;
+}
+
+/* リファレンステーブル */
+.table-scroll {
+  overflow-x: auto;
+}
+
+.reference-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.reference-table th,
+.reference-table td {
+  border: 1px solid var(--border-color);
+  padding: 7px 10px;
+  text-align: center;
+}
+
+.reference-table th {
+  background: #0f172a;
+  color: var(--gold);
+}
+
+.reference-table td:nth-child(2),
+.reference-table td:last-child {
+  text-align: left;
+}
+
+.rule-section {
+  margin-bottom: 16px;
+}
+
+.rule-section h4 {
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+
+.rule-section ul {
+  padding-left: 20px;
+  font-size: 0.88rem;
+  color: var(--text-sub);
+}
+
+/* 最終結果画面 */
+.gameover-banner {
+  text-align: center;
+  padding: 10px;
+}
+
+.gameover-icon {
+  font-size: 3.2rem;
+}
+
+.gameover-ranking {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rank-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--bg-card);
+  border: 2px solid var(--border-color);
+  border-radius: 12px;
+  padding: 14px 18px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.rank-row.winner {
+  border-color: var(--gold);
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.2), rgba(30, 41, 59, 0.9));
+}
+
+.gameover-insight-box {
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 14px 16px;
+  font-size: 0.86rem;
+  color: var(--text-sub);
+}
+
+.gameover-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* ==================== ドロー運改善（案A・案C：マリガン＆パス時手札入れ替え） ==================== */
+.btn-mulligan {
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  color: #fff;
+  border: 1px solid #38bdf8;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+  transition: all 0.15s;
+}
+
+.btn-mulligan:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.1);
+}
+
+.exchange-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+  margin: 8px 0;
+}
+
+.exchange-card-item {
+  position: relative;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.15s ease;
+}
+
+.exchange-card-item.selected-for-exchange {
+  border-color: #38bdf8 !important;
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.22), rgba(15, 23, 42, 0.95)) !important;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45), 0 8px 20px rgba(2, 132, 199, 0.35);
+  transform: translateY(-3px);
+}
+
+.exchange-check-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.74rem;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-bottom: 5px;
+  background: rgba(148, 163, 184, 0.18);
+  color: var(--text-sub);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+}
+
+.exchange-card-item.selected-for-exchange .exchange-check-badge {
+  background: #0284c7;
+  color: #fff;
+  border-color: #7dd3fc;
+}
+
+/* ==================== 🖥️ ゲーム画面：スクロール不要の1画面レイアウト ====================
+   ゲーム画面表示中は、ヘッダー以外のエリアをビューポート内に収める（左：状況＋ピラミッド／右：操作＋手札）。
+   幅が狭い画面（1100px未満）では従来どおり縦スクロールのレイアウトに戻ります。 */
+@media (min-width: 1100px) {
+  body:has(#screen-game.active) {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  body:has(#screen-game.active) .app-header {
+    padding: 6px 16px;
+    flex: 0 0 auto;
+  }
+  body:has(#screen-game.active) .game-logo { font-size: 1.4rem; }
+  body:has(#screen-game.active) .game-title { font-size: 1.02rem; }
+  body:has(#screen-game.active) .game-subtitle { display: none; }
+  body:has(#screen-game.active) .nav-btn { padding: 5px 10px; font-size: 0.78rem; }
+
+  #screen-game.active {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    padding: 8px 12px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "tut tut"
+      "status dock"
+      "pyr dock";
+    column-gap: 10px;
+    row-gap: 0;
+    overflow: hidden;
+  }
+
+  #screen-game .tutorial-coach-panel {
+    grid-area: tut;
+    margin-bottom: 8px;
+    padding: 8px 12px;
+  }
+  #screen-game .tutorial-coach-top { margin-bottom: 4px; }
+  #screen-game .tutorial-coach-title { font-size: 0.92rem; }
+  #screen-game .tutorial-coach-body { font-size: 0.78rem; line-height: 1.4; padding: 6px 10px; }
+  #screen-game .tutorial-action-callout { margin-top: 4px; padding: 4px 10px; font-size: 0.78rem; }
+
+  /* --- 左上：自分のステータス＆対戦相手 --- */
+  #screen-game .focused-status-bar {
+    grid-area: status;
+    gap: 6px;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    min-width: 0;
+  }
+  #screen-game .turn-badge { font-size: 0.9rem; padding: 3px 12px; }
+  #screen-game .active-player-pill { font-size: 0.8rem; padding: 3px 10px; }
+  #screen-game .focused-top-row { gap: 6px; }
+  #screen-game .focused-finance-cards { gap: 6px; flex-wrap: nowrap; }
+  #screen-game .finance-stat-card {
+    min-width: 0;
+    flex: 1 1 0;
+    padding: 5px 9px;
+    border-width: 1px;
+  }
+  #screen-game .finance-stat-card.supporters-card { flex: 1.7 1 0; min-width: 0; }
+  #screen-game .finance-stat-card.total-score-card { min-width: 0; flex: 1.35 1 0; }
+  #screen-game .finance-stat-label { font-size: 0.66rem; }
+  #screen-game .finance-stat-value { font-size: 1.2rem; }
+  #screen-game .total-score-card .finance-stat-value { font-size: 1.35rem; }
+  #screen-game .finance-stat-unit { font-size: 0.7rem; }
+  #screen-game .score-formula-sub,
+  #screen-game .budget-conv-sub { font-size: 0.62rem; margin-top: 1px; line-height: 1.25; }
+  #screen-game .sup-age-breakdown { margin-top: 3px; gap: 3px; }
+  #screen-game .sup-age-chip { font-size: 0.64rem; padding: 0 4px; }
+  #screen-game .score-rank-badge { font-size: 0.62rem; padding: 1px 6px; }
+
+  #screen-game .opponents-status-row { gap: 6px; padding-top: 6px; }
+  #screen-game .opponent-mini-card { padding: 5px 8px; gap: 3px; min-width: 0; }
+  #screen-game .opp-card-main { gap: 4px; }
+  #screen-game .opp-name { font-size: 0.78rem; }
+  #screen-game .opp-stats-group { gap: 4px; }
+  #screen-game .opp-stat-pill { font-size: 0.68rem; padding: 1px 6px; }
+  #screen-game .opp-stat-pill strong { font-size: 0.8rem; }
+  #screen-game .opp-ruling-tag,
+  #screen-game .opp-bankrupt-tag { font-size: 0.62rem; padding: 0 5px; }
+  #screen-game .opp-age-breakdown { padding-top: 2px; }
+
+  /* --- 左下：有権者ピラミッド（残りの高さをすべて使う） --- */
+  #screen-game .focused-pyramid-panel {
+    grid-area: pyr;
+    margin-bottom: 0;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+  }
+  #screen-game .focused-pyramid-panel .panel-header { margin-bottom: 6px; gap: 4px; flex: 0 0 auto; }
+  #screen-game .focused-pyramid-panel .panel-header h2 { font-size: 0.92rem; }
+  #screen-game .focused-pyramid-panel .panel-header > div > div { font-size: 0.66rem !important; line-height: 1.3; }
+  #screen-game .pool-total-badge { padding: 2px 10px; font-size: 0.78rem; }
+  #screen-game .pool-total-badge strong { font-size: 0.95rem; }
+  #screen-game .pyramid-rows-container {
+    flex: 1 1 auto;
+    min-height: 0;
+    gap: 4px;
+  }
+  #screen-game .pyramid-visual-row {
+    flex: 1 1 0;
+    min-height: 0;
+    grid-template-columns: 74px minmax(0, 1fr) 176px 58px;
+    gap: 8px;
+    padding: 3px 8px;
+    border-width: 1px;
+  }
+  #screen-game .age-sub-label { display: none; }
+  #screen-game .age-badge { font-size: 0.74rem; min-width: 52px; padding: 2px 6px; }
+  #screen-game .pyramid-shape-col { gap: 3px; min-width: 0; }
+  #screen-game .pyramid-center-track { height: 7px; }
+  #screen-game .voter-tokens-row { gap: 2px; }
+  #screen-game .voter-figure { width: 17px; height: 17px; border-radius: 4px; }
+  #screen-game .voter-figure svg { width: 13px; height: 13px; }
+  #screen-game .pyramid-party-col { padding: 3px 6px; gap: 2px; min-width: 0; }
+  #screen-game .party-color-banner { font-size: 0.64rem; padding: 1px 5px; }
+  #screen-game .party-sup-pill { font-size: 0.62rem; padding: 0 2px; }
+  #screen-game .party-dom-hint { display: none; }
+  #screen-game .pool-num-val { font-size: 1.15rem; }
+  #screen-game .pool-num-unit { font-size: 0.7rem; }
+  #screen-game .pool-empty-badge { font-size: 0.66rem; padding: 1px 5px; }
+
+  /* --- 右：操作ドック＋手札（全体を1つの列に収める） --- */
+  #screen-game .action-dock {
+    grid-area: dock;
+    margin-bottom: 0;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+  }
+  #screen-game .action-dock-header { margin-bottom: 6px; padding-bottom: 5px; flex: 0 0 auto; }
+  #screen-game .action-phase-title { font-size: 0.95rem; }
+  #screen-game .action-phase-desc { font-size: 0.74rem; line-height: 1.3; }
+  #screen-game .upkeep-summary-banner { padding: 4px 10px; font-size: 0.74rem; margin-bottom: 6px; flex: 0 0 auto; }
+  #screen-game .action-dock-body {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  #screen-game .action-dock-body:empty { display: none; }
+  #screen-game .phase-report-container { gap: 6px; }
+  #screen-game .revealed-cards-row { gap: 6px; }
+  #screen-game .revealed-card-box { padding: 6px 8px; }
+  #screen-game .alloc-explain-box { padding: 6px 10px; font-size: 0.74rem; }
+
+  #screen-game .permanent-hand-section {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin-top: 4px;
+    padding-top: 6px;
+    display: flex;
+    flex-direction: column;
+  }
+  #screen-game .permanent-hand-header { font-size: 0.8rem; margin-bottom: 6px; flex: 0 0 auto; }
+  #screen-game .hand-cards-grid {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+    align-content: start;
+    gap: 7px;
+    overflow-y: auto;
+  }
+  #screen-game .policy-card { padding: 7px 9px; gap: 5px; border-width: 1px; border-radius: 9px; }
+  #screen-game .policy-card.interactive-card:hover { transform: translateY(-2px); }
+  #screen-game .card-name { font-size: 0.86rem; margin-bottom: 2px; }
+  #screen-game .card-policy-desc { font-size: 0.65rem; line-height: 1.3; margin-bottom: 4px; color: var(--text-sub); }
+  #screen-game .card-gain-list { gap: 3px; }
+  #screen-game .card-gain-pill { font-size: 0.68rem; padding: 1px 5px; }
+  #screen-game .card-special-effect { font-size: 0.68rem; padding: 3px 6px; }
+  #screen-game .card-eval-box { font-size: 0.63rem; padding: 3px 5px; margin-top: 3px; line-height: 1.28; }
+  #screen-game .card-costs-row { padding: 3px 6px; gap: 3px; }
+  #screen-game .cost-item span { font-size: 0.6rem; }
+  #screen-game .cost-item strong { font-size: 0.78rem; }
+  #screen-game .card-footer-note { font-size: 0.64rem; margin-top: 2px; }
+  #screen-game .tutorial-rec-ribbon { font-size: 0.62rem; padding: 1px 6px; margin-bottom: 3px; }
+}
+
+/* 高さが特に低い画面向けにさらに圧縮 */
+@media (min-width: 1100px) and (max-height: 820px) {
+  #screen-game .focused-status-bar { padding: 5px 10px; margin-bottom: 6px; }
+  #screen-game .score-formula-sub,
+  #screen-game .budget-conv-sub { display: none; }
+  #screen-game .card-eval-box small:last-child { display: none; }
+  #screen-game .focused-pyramid-panel .panel-header > div > div { display: none; }
+  #screen-game .voter-figure { width: 15px; height: 15px; }
+  #screen-game .voter-figure svg { width: 11px; height: 11px; }
+}
+
+</style>
+</head>
+<body>
+  <!-- トップナビゲーションバー -->
+  <header class="app-header">
+    <div class="header-left">
+      <span class="game-logo"></span>
+      <div>
+        <h1 class="game-title">人口ピラミッド体験ボードゲーム</h1>
+        <p class="game-subtitle">人口構造と財政規律・シルバー民主主義を体験する3人対戦政治カードゲーム</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <button id="btn-start-tutorial-nav" class="nav-btn" style="border-color:#38bdf8; color:#bae6fd;" title="ルールと必勝のコツを実践形式で学ぶチュートリアルを開始">
+         チュートリアル
+      </button>
+      <button id="btn-toggle-profit" class="nav-btn" style="border-color:#22c55e; color:#bbf7d0;" title="手札カードの期待利得（期待損益・アドバイス）表示のON/OFFを切り替え">
+         期待利得: ON
+      </button>
+      <button id="btn-open-simulator" class="nav-btn" title="同時発動時の按分分配シミュレーターを開く">
+         按分計算機
+      </button>
+      <button id="btn-open-rulebook" class="nav-btn" title="公式ルールブック・カード一覧を見る">
+         ルール・カード一覧
+      </button>
+      <button id="btn-toggle-sound" class="nav-btn" title="効果音のON/OFF">
+         音: ON
+      </button>
+      <button id="btn-back-title" class="nav-btn nav-btn-danger hidden" title="タイトル画面へ戻る">
+         タイトルへ
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== 1. タイトル＆初期設定画面 ==================== -->
+  <main id="screen-setup" class="screen active">
+    <div class="setup-container">
+      <div class="setup-hero">
+        <h2>人口ピラミッド体験ボードゲーム</h2>
+        <p>支持者数 ＋ 残金÷20万円 が最も多い人の勝ち。残金が0以下になると脱落。</p>
+      </div>
+
+      <div class="setup-grid">
+        <section class="setup-card">
+          <h3>プレイヤー</h3>
+          <div class="mode-preset-group">
+            <button type="button" class="preset-btn active" data-preset="1p">1人（vs CPU2人）</button>
+            <button type="button" class="preset-btn" data-preset="3p">3人（交代で操作）</button>
+          </div>
+
+          <div class="player-setup-list">
+            <div class="player-setup-row p1-theme">
+              <span class="player-badge p1-bg">P1</span>
+              <input type="text" id="p1-name" value="プレイヤー1（革新党）" class="player-name-input" />
+              <select id="p1-type" class="player-type-select">
+                <option value="human" selected>人間</option>
+                <option value="cpu_balanced">CPU（バランス型）</option>
+                <option value="cpu_aggressive">CPU（積極財政型）</option>
+                <option value="cpu_fiscal">CPU（財政規律型）</option>
+              </select>
+            </div>
+
+            <div class="player-setup-row p2-theme">
+              <span class="player-badge p2-bg">P2</span>
+              <input type="text" id="p2-name" value="CPU 2（民友党）" class="player-name-input" />
+              <select id="p2-type" class="player-type-select">
+                <option value="human">人間</option>
+                <option value="cpu_aggressive" selected>CPU（積極財政型）</option>
+                <option value="cpu_balanced">CPU（バランス型）</option>
+                <option value="cpu_fiscal">CPU（財政規律型）</option>
+              </select>
+            </div>
+
+            <div class="player-setup-row p3-theme">
+              <span class="player-badge p3-bg">P3</span>
+              <input type="text" id="p3-name" value="CPU 3（未来党）" class="player-name-input" />
+              <select id="p3-type" class="player-type-select">
+                <option value="human">人間</option>
+                <option value="cpu_fiscal" selected>CPU（財政規律型）</option>
+                <option value="cpu_balanced">CPU（バランス型）</option>
+                <option value="cpu_aggressive">CPU（積極財政型）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="rule-summary-box" style="display:flex; flex-direction:column; gap:10px;">
+            <label style="display:flex; align-items:center; gap:10px; cursor:pointer; font-size:0.88rem;">
+              <input type="checkbox" id="chk-show-expected-profit" checked style="transform:scale(1.2); accent-color:#22c55e;" />
+              <span>期待利得を表示する</span>
+            </label>
+            <label style="display:flex; align-items:center; gap:10px; cursor:pointer; font-size:0.88rem;" title="初期手札に支持獲得カードを2枚保証／第1ターンに1回引き直し可／パス時に手札を最大2枚入れ替え可">
+              <input type="checkbox" id="chk-draw-improvement" checked style="transform:scale(1.2); accent-color:#22c55e;" />
+              <span>ドロー運改善（引き直し・パス時入れ替え）</span>
+            </label>
+          </div>
+        </section>
+
+        <section class="setup-card">
+          <h3>人口構成</h3>
+
+          <div class="pyramid-select-list" id="pyramid-select-list">
+            <label class="pyramid-option selected" data-pyramid="flat">
+              <input type="radio" name="pyramid-type" value="flat" checked />
+              <div class="pyramid-option-body">
+                <div class="pyramid-option-header">
+                  <span class="pyramid-option-title">フラット型</span>
+                </div>
+                <div class="mini-pyramid-bars">
+                  <span>-30: <b>7</b></span><span>30-40: <b>7</b></span><span>40-50: <b>7</b></span><span>50-60: <b>7</b></span><span>60-: <b>7</b></span>
+                </div>
+              </div>
+            </label>
+
+            <label class="pyramid-option" data-pyramid="fujisan">
+              <input type="radio" name="pyramid-type" value="fujisan" />
+              <div class="pyramid-option-body">
+                <div class="pyramid-option-header">
+                  <span class="pyramid-option-title">富士山型（現役世代中心）</span>
+                </div>
+                <div class="mini-pyramid-bars">
+                  <span>-30: <b>4</b></span><span>30-40: <b>8</b></span><span>40-50: <b>11</b></span><span>50-60: <b>8</b></span><span>60-: <b>4</b></span>
+                </div>
+              </div>
+            </label>
+
+            <label class="pyramid-option" data-pyramid="aging">
+              <input type="radio" name="pyramid-type" value="aging" />
+              <div class="pyramid-option-body">
+                <div class="pyramid-option-header">
+                  <span class="pyramid-option-title">少子高齢化型</span>
+                </div>
+                <div class="mini-pyramid-bars">
+                  <span>-30: <b>3</b></span><span>30-40: <b>4</b></span><span>40-50: <b>7</b></span><span>50-60: <b>10</b></span><span>60-: <b>11</b></span>
+                </div>
+              </div>
+            </label>
+
+            <label class="pyramid-option" data-pyramid="random">
+              <input type="radio" name="pyramid-type" value="random" />
+              <div class="pyramid-option-body">
+                <div class="pyramid-option-header">
+                  <span class="pyramid-option-title">ランダム</span>
+                </div>
+              </div>
+            </label>
+          </div>
+
+          <button id="btn-start-game" class="btn-primary btn-large">ゲーム開始</button>
+          <button id="btn-start-tutorial" type="button" class="btn-secondary" style="padding:11px 16px;">チュートリアル</button>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== 2. メインゲーム画面（シンプル集中レイアウト） ==================== -->
+  <main id="screen-game" class="screen">
+    <!--  チュートリアル・ガイドパネル（チュートリアル時のみ表示） -->
+    <section id="tutorial-coach-panel" class="tutorial-coach-panel hidden"></section>
+
+    <!-- 自分のステータス ＆ 対戦相手 -->
+    <section class="focused-status-bar">
+      <div class="focused-top-row">
+        <div class="focused-turn-Area">
+          <span class="turn-badge" id="turn-badge">第 1 ターン</span>
+          <span class="active-player-pill" id="active-player-pill">P1 プレイヤー1</span>
+          <span class="final-turn-alert hidden" id="final-turn-alert">最終ターン</span>
+        </div>
+
+        <div class="focused-finance-cards">
+          <div class="finance-stat-card total-score-card" title="勝敗を決めるスコア（支持者数 ＋ 残金÷20万円の切り捨て）">
+            <div class="supporters-card-top">
+              <span class="finance-stat-label">スコア</span>
+              <span class="score-rank-badge" id="my-score-rank-badge">1位</span>
+            </div>
+            <div class="finance-stat-value-wrap">
+              <strong id="my-total-score-val" class="finance-stat-value">10</strong>
+              <span class="score-formula-sub" id="my-score-formula-sub">支持 0 ＋ 残金 10</span>
+            </div>
+          </div>
+
+          <div class="finance-stat-card supporters-card">
+            <span class="finance-stat-label">支持者</span>
+            <div class="finance-stat-value-wrap">
+              <strong id="my-supporters-val" class="finance-stat-value">0</strong>
+              <span class="finance-stat-unit">人</span>
+            </div>
+            <div class="sup-age-breakdown" id="my-supporters-breakdown"></div>
+          </div>
+
+          <div class="finance-stat-card budget-card">
+            <span class="finance-stat-label">残金（0以下で破産）</span>
+            <div class="finance-stat-value-wrap">
+              <strong id="my-budget-val" class="finance-stat-value">200</strong>
+              <span class="finance-stat-unit">万円</span>
+            </div>
+          </div>
+
+          <div class="finance-stat-card upkeep-card">
+            <span class="finance-stat-label">維持費</span>
+            <div class="finance-stat-value-wrap">
+              <strong id="my-upkeep-val" class="finance-stat-value">0</strong>
+              <span class="finance-stat-unit" id="my-upkeep-unit">万 / T</span>
+            </div>
+            <div class="budget-conv-sub" id="my-subsidy-sub"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="opponents-status-row" id="opponents-status-row"></div>
+    </section>
+
+    <!-- 有権者プール＆世代別の支持者数（★＝その世代で単独最多） -->
+    <section class="board-panel pyramid-panel focused-pyramid-panel">
+      <div class="panel-header">
+        <h2>有権者プール <small style="font-weight:500; color:var(--text-muted); font-size:0.72rem;">★ = 政党色（その世代で単独最多）。取り合いでは支持者の多い党から順に獲得</small></h2>
+        <div class="pool-total-Summary">
+          <span class="pool-total-badge">残り <strong id="pool-total-count">35</strong> 人</span>
+        </div>
+      </div>
+
+      <div class="pyramid-rows-container" id="pyramid-rows-container"></div>
+    </section>
+
+    <!-- 操作ドック＆手札 -->
+    <section class="action-dock" id="action-dock">
+      <div class="action-dock-header">
+        <div>
+          <div class="action-phase-title" id="action-phase-title">カードを選択</div>
+          <div class="action-phase-desc" id="action-phase-desc"></div>
+        </div>
+        <div id="quick-phase-btn-wrap"></div>
+      </div>
+      <div id="upkeep-summary-banner" class="upkeep-summary-banner hidden"></div>
+      <div class="action-dock-body" id="action-dock-body"></div>
+      <div class="permanent-hand-section" id="permanent-hand-section">
+        <div class="permanent-hand-header" id="permanent-hand-header">手札</div>
+        <div class="hand-cards-grid" id="permanent-hand-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 3. モーダル群 ==================== -->
+
+  <!-- (A) パス＆プレイ用：手札ブラインド（プレイヤー交代確認）モーダル -->
+  <div id="modal-blind" class="modal-overlay hidden">
+    <div class="modal-box modal-small">
+      <div class="modal-icon"></div>
+      <h3 id="blind-title">プレイヤー交代</h3>
+      <p id="blind-message">他のプレイヤーは見ないようにしてください。</p>
+      <button id="btn-blind-ready" class="btn-primary btn-large">手札を表示する</button>
+    </div>
+  </div>
+
+  <!-- (B) スキャンダル追求：ターゲット選択モーダル -->
+  <div id="modal-scandal" class="modal-overlay hidden">
+    <div class="modal-box modal-small">
+      <div class="modal-icon"></div>
+      <h3>スキャンダル追求（POL-12）の対象選択</h3>
+      <p>支持者を3人場（有権者プール）に戻させるターゲットを1名指定してください。</p>
+      <div id="scandal-target-list" class="target-btn-list"></div>
+      <button id="btn-cancel-scandal" class="btn-secondary">キャンセル</button>
+    </div>
+  </div>
+
+  <!-- (B2) 手札引き直し（案A：マリガン）＆ パス時手札入れ替え（案C：ルーティング）モーダル -->
+  <div id="modal-card-exchange" class="modal-overlay hidden">
+    <div class="modal-box modal-large">
+      <div class="modal-header-row">
+        <h3 id="exchange-modal-title"> 手札の引き直し・入れ替え</h3>
+        <button type="button" class="modal-close-btn" id="btn-exchange-close">✕</button>
+      </div>
+      <p id="exchange-modal-desc" class="modal-lead" style="font-size:0.9rem; color:var(--text-sub);"></p>
+      <div id="exchange-cards-grid" class="exchange-cards-grid"></div>
+      <div style="display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap; margin-top:6px;">
+        <button type="button" id="btn-exchange-cancel" class="btn-secondary">キャンセル</button>
+        <button type="button" id="btn-exchange-confirm" class="btn-primary btn-large"> 確定する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- (C) 与党たたき：2択選択 ＆ CPU結果通知モーダル -->
+  <div id="modal-ruling-bash" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-icon"></div>
+      <h3 id="ruling-bash-title">ターンカード「与党たたき」発動！</h3>
+      <p id="ruling-bash-desc">現在支持者が最も多いプレイヤーは、以下の2択から1つを選択しなければなりません。</p>
+      <div class="bash-choice-grid" id="bash-choice-grid">
+        <button id="btn-bash-lose-supporters" class="bash-choice-btn">
+          <span class="choice-icon"></span>
+          <span class="choice-title">支持者を5人失う（場に戻す）</span>
+          <span class="choice-sub" id="bash-lose-sub">保有する支持者から最大5人を有権者プールに戻します</span>
+        </button>
+        <button id="btn-bash-pay-money" class="bash-choice-btn">
+          <span class="choice-icon"></span>
+          <span class="choice-title">120万円支払って回避する</span>
+          <span class="choice-sub" id="bash-pay-sub">支払後の残予算が0万円以下になると即破産・脱落します！</span>
+        </button>
+      </div>
+      <div id="ruling-bash-cpu-result" class="hidden" style="display:flex; flex-direction:column; gap:12px;"></div>
+    </div>
+  </div>
+
+  <!-- (D) じゃんけん勝負モーダル -->
+  <div id="modal-janken" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-icon">✊✌✋</div>
+      <h3>ターンカード「じゃんけん勝負」！</h3>
+      <p>生存プレイヤー全員でじゃんけんを行い、<strong>1人負け（最下位1名）</strong>が決まるまで勝負します。<br />負けたプレイヤーは<strong>50万円の資金流出</strong>を被ります！</p>
+      <div id="janken-stage" class="janken-stage"></div>
+      <div id="janken-controls" class="janken-controls"></div>
+    </div>
+  </div>
+
+  <!-- (E) 按分分配シミュレーター（3人対戦用 計算機）モーダル -->
+  <div id="modal-simulator" class="modal-overlay hidden">
+    <div class="modal-box modal-large">
+      <div class="modal-header-row">
+        <h3> 同時発動時の按分分配シミュレーター（政党色ルール計算機）</h3>
+        <button class="modal-close-btn" data-close="modal-simulator">✕</button>
+      </div>
+      <p class="modal-lead">
+        同一世代の有権者を複数プレイヤーが同時に要求し、プール残数が不足した際の「取り合いのルール（その世代の支持者が多い党から順に要求分を獲得）」をリアルタイムに試算できます。
+      </p>
+
+      <div class="sim-controls-grid">
+        <div class="sim-input-card">
+          <label>対象世代の有権者プール残数</label>
+          <input type="number" id="sim-pool" min="0" max="50" value="4" />
+        </div>
+        <div class="sim-input-card p1-border">
+          <label>P1 要求数 / 既存支持者数</label>
+          <div class="sim-dual-input">
+            <div><small>要求数</small><input type="number" id="sim-p1-req" min="0" max="10" value="3" /></div>
+            <div><small>既存支持</small><input type="number" id="sim-p1-sup" min="0" max="50" value="5" /></div>
+          </div>
+        </div>
+        <div class="sim-input-card p2-border">
+          <label>P2 要求数 / 既存支持者数</label>
+          <div class="sim-dual-input">
+            <div><small>要求数</small><input type="number" id="sim-p2-req" min="0" max="10" value="2" /></div>
+            <div><small>既存支持</small><input type="number" id="sim-p2-sup" min="0" max="50" value="2" /></div>
+          </div>
+        </div>
+        <div class="sim-input-card p3-border">
+          <label>P3 要求数 / 既存支持者数</label>
+          <div class="sim-dual-input">
+            <div><small>要求数</small><input type="number" id="sim-p3-req" min="0" max="10" value="0" /></div>
+            <div><small>既存支持</small><input type="number" id="sim-p3-sup" min="0" max="50" value="2" /></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sim-preset-btns">
+        <span>公式ルールブックの具体例をセット：</span>
+        <button type="button" class="btn-secondary btn-sm" id="sim-ex1">具体例①（残4に対しP1要求3・P2要求2、P1が支持者最多）</button>
+        <button type="button" class="btn-secondary btn-sm" id="sim-ex2">具体例②（同数時：残5に対し3人が各2要求、既存支持同数）</button>
+        <button type="button" class="btn-secondary btn-sm" id="sim-ex3">リファレンス表（残3に対しP1要求3・P2要求2・P3要求2）</button>
+      </div>
+
+      <div id="sim-result-box" class="sim-result-box"></div>
+    </div>
+  </div>
+
+  <!-- (F) 公式ルールブック・カード一覧モーダル -->
+  <div id="modal-rulebook" class="modal-overlay hidden">
+    <div class="modal-box modal-xlarge">
+      <div class="modal-header-row">
+        <h3> 公式ルールブック・カード仕様リファレンス</h3>
+        <button class="modal-close-btn" data-close="modal-rulebook">✕</button>
+      </div>
+      <div class="rulebook-content">
+        <section class="rule-section">
+          <h4>1. ゲームの目的・勝敗条件</h4>
+          <ul>
+            <li><strong>初期状態</strong>：初期予算 200万円 ／ 初期手札 3枚（毎ターン1枚ドロー） ／ 初期支持 0人</li>
+            <li><strong>政党交付金</strong>：毎ターンの精算時（第2ターン以降）に、<strong>現在の支持者1人につき1万円（10,000円）</strong>を受け取ります（例：支持者8人なら +8万円）。維持費と同時に精算され、受け取り後に維持費を支払います。</li>
+            <li><strong>取り合いのルールと政党色</strong>：同じ世代の有権者を複数人が要求してプール残数が足りなくなった場合、<strong>その世代の支持者が多いプレイヤーから順に、要求分をプールから取っていきます</strong>（残りが足りなくなったらそこで終了）。ある世代で支持者が単独最多のプレイヤーは「政党色」を持ち、必ず最優先になります。支持者数が同数のプレイヤー同士は、残りを要求数に応じて按分します（端数切り下げ）。</li>
+            <li><strong>勝利条件</strong>：ゲーム終了時に破産せず生存しており、<strong>「最終獲得支持数 ＝ 獲得支持者数 ＋ 残金換算支持（残金20万円につき支持者1人・端数切捨）」</strong>が最も多いプレイヤーの勝利（同数の場合は残予算が多い方が勝利）。</li>
+            <li><strong>敗北（破産・脱落）条件</strong>：ターン進行中や維持費支払い時・発動コスト支払い時・イベント支払い時に<strong>残予算が0万円以下（≦0万円）</strong>になった場合は即座に破産・脱落となります。</li>
+          </ul>
+        </section>
+
+        <section class="rule-section">
+          <h4>2. 政策カード一覧（全12種×各3枚＋政策見送り）</h4>
+          <div class="table-scroll">
+            <table class="reference-table" id="rulebook-policy-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>カード名</th>
+                  <th>発動コスト</th>
+                  <th>維持コスト/T</th>
+                  <th>-30</th>
+                  <th>30-40</th>
+                  <th>40-50</th>
+                  <th>50-60</th>
+                  <th>60-</th>
+                  <th>最大獲得</th>
+                  <th>備考・特徴</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="rule-section">
+          <h4>3. ターンカード一覧（全10枚）</h4>
+          <div class="table-scroll">
+            <table class="reference-table">
+              <thead>
+                <tr>
+                  <th>カード種別</th>
+                  <th>枚数</th>
+                  <th>効果内容</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>終了カード</strong></td>
+                  <td>1枚</td>
+                  <td>このカードが引かれた<strong>次のターン</strong>をもってゲーム終了（最終ターン判定）となります。最大10ターンで終了。</td>
+                </tr>
+                <tr>
+                  <td><strong>世代別追加カード</strong></td>
+                  <td>5枚（各世代1枚）</td>
+                  <td>指定された年齢層（-30, 30-40, 40-50, 50-60, 60-）のプールに有権者が<strong>5人</strong>追加されます。</td>
+                </tr>
+                <tr>
+                  <td><strong>全世代追加カード</strong></td>
+                  <td>2枚</td>
+                  <td>全世代にそれぞれ<strong>3人ずつ（合計15人）</strong>の有権者を追加します。</td>
+                </tr>
+                <tr>
+                  <td><strong>与党たたき</strong></td>
+                  <td>1枚</td>
+                  <td>現在総支持者が単独で最も多いプレイヤー（同率1位なら発生しない）は、「支持者を5人失う（場に戻す）」か「120万円支払って回避する」かの2択を選択します。</td>
+                </tr>
+                <tr>
+                  <td><strong>じゃんけん勝負</strong></td>
+                  <td>1枚</td>
+                  <td>生存プレイヤー間でじゃんけんを行い、負けたプレイヤー（1人負け最下位）は<strong>50万円</strong>を支払います。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- (G) 最終結果発表モーダル -->
+  <div id="modal-gameover" class="modal-overlay hidden">
+    <div class="modal-box modal-large">
+      <div class="gameover-banner">
+        <span class="gameover-icon"></span>
+        <h2 id="gameover-title">選挙戦終了！最終結果発表</h2>
+        <p id="gameover-reason">終了カードにより全ターンが終了しました</p>
+      </div>
+
+      <div id="gameover-ranking" class="gameover-ranking"></div>
+
+      <div class="gameover-insight-box" id="gameover-insight-box"></div>
+
+      <div class="gameover-actions">
+        <button id="btn-rematch" class="btn-primary btn-large"> 同じ設定でもう一度遊ぶ</button>
+        <button id="btn-gameover-to-title" class="btn-secondary btn-large"> 設定画面へ戻る</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+/**
+ * 人口ピラミッド体験ボードゲーム デジタル版
+ * 公式ルールブック・レポート完全準拠実装
+ */
+
+// ==================== 定数・マスターデータ ====================
+
+const AGE_GROUPS = [
+  { key: "-30", label: "30代未満 (-30)", short: "-30" },
+  { key: "30-40", label: "30〜40代 (30-40)", short: "30-40" },
+  { key: "40-50", label: "40〜50代 (40-50)", short: "40-50" },
+  { key: "50-60", label: "50〜60代 (50-60)", short: "50-60" },
+  { key: "60-", label: "60代以上 (60-)", short: "60-" },
+];
+
+// ピラミッド表示用（上から高齢層→若年層）
+const PYRAMID_DISPLAY_ORDER = ["60-", "50-60", "40-50", "30-40", "-30"];
+
+const PYRAMID_PRESETS = {
+  flat: {
+    id: "flat",
+    name: "フラットピラミッド",
+    desc: "全世代均等配分（各世代7人・計35人規模）。バラマキや各世代政策がバランスよく機能する標準環境。",
+    pools: { "-30": 7, "30-40": 7, "40-50": 7, "50-60": 7, "60-": 7 },
+  },
+  fujisan: {
+    id: "fujisan",
+    name: "富士山型ピラミッド",
+    desc: "30〜50代の現役世代が中心の中年中心型（計35人規模）。現役世代支援や補助金などのバリューが極めて高い。",
+    pools: { "-30": 4, "30-40": 8, "40-50": 11, "50-60": 8, "60-": 4 },
+  },
+  aging: {
+    id: "aging",
+    name: "少子高齢化ピラミッド",
+    desc: "50代以上のシニア層が過半数を占める高齢化環境（計35人規模）。年金支援や医療介護改革が圧倒的な支持源となる。",
+    pools: { "-30": 3, "30-40": 4, "40-50": 7, "50-60": 10, "60-": 11 },
+  },
+};
+
+// 政策カードマスター（全12種＋常時選択可能なパスPOL-00）
+const POLICY_CARDS = [
+  {
+    id: "POL-01",
+    name: "バラマキ",
+    category: "support",
+    catLabel: "大規模支援",
+    cost: 70,
+    upkeep: 20,
+    gains: { "-30": 2, "30-40": 2, "40-50": 2, "50-60": 2, "60-": 2 },
+    maxSupport: 10,
+    desc: "全国民への一律給付金や減税。全世代から2人ずつ（最大10人）の幅広い支持を集めて地盤を築けるが、多額の費用と毎ターン20万円の重い維持費を伴う。",
+  },
+  {
+    id: "POL-02",
+    name: "若者支援",
+    category: "support",
+    catLabel: "世代別支援",
+    cost: 20,
+    upkeep: 5,
+    gains: { "-30": 2, "30-40": 1, "40-50": 0, "50-60": 0, "60-": 0 },
+    maxSupport: 3,
+    desc: "奨学金の拡充や若年層の就労・住居支援。低コスト・低維持費で30代までの若い世代から着実に支持を集める。",
+  },
+  {
+    id: "POL-03",
+    name: "年金支援",
+    category: "support",
+    catLabel: "世代別支援",
+    cost: 20,
+    upkeep: 5,
+    gains: { "-30": 0, "30-40": 0, "40-50": 0, "50-60": 1, "60-": 2 },
+    maxSupport: 3,
+    desc: "公的年金の給付水準維持や加算給付。低コスト・低維持費で50代以上のシニア層から効率よく支持を集める。",
+  },
+  {
+    id: "POL-04",
+    name: "現役世代支援",
+    category: "support",
+    catLabel: "世代別支援",
+    cost: 25,
+    upkeep: 5,
+    gains: { "-30": 0, "30-40": 1, "40-50": 2, "50-60": 1, "60-": 0 },
+    maxSupport: 4,
+    desc: "所得税減税やリスキリング・就労支援。社会の支え手である30〜50代の働く現役世代からバランスよく最大4人の支持を獲得する。",
+  },
+  {
+    id: "POL-05",
+    name: "子育て教育支援",
+    category: "support",
+    catLabel: "世代別支援",
+    cost: 25,
+    upkeep: 8,
+    gains: { "-30": 2, "30-40": 3, "40-50": 0, "50-60": 0, "60-": 0 },
+    maxSupport: 5,
+    desc: "保育・教育の無償化や児童手当の拡充。子育て中心の30代未満〜40代から最大5人の厚い支持を獲得する。",
+  },
+  {
+    id: "POL-06",
+    name: "医療介護改革",
+    category: "support",
+    catLabel: "大規模支援",
+    cost: 30,
+    upkeep: 15,
+    gains: { "-30": 0, "30-40": 0, "40-50": 0, "50-60": 2, "60-": 4 },
+    maxSupport: 6,
+    desc: "高齢者医療や介護サービスの拡充。50代以上から最大6人の強力な支持を得るが、毎ターン15万円の重い社会保障維持費が続く。",
+  },
+  {
+    id: "POL-07",
+    name: "富の再分配",
+    category: "support",
+    catLabel: "世代別支援",
+    cost: 35,
+    upkeep: 10,
+    gains: { "-30": 3, "30-40": 0, "40-50": 0, "50-60": 0, "60-": 3 },
+    maxSupport: 6,
+    desc: "富裕層・現役層への課税強化を財源とした若年・高齢層への重点給付。30代未満と60代以上から3人ずつ（最大6人）の支持を得る。",
+  },
+  {
+    id: "POL-08",
+    name: "行政改革",
+    category: "finance",
+    catLabel: "財政改善",
+    cost: 10,
+    upkeep: -10,
+    gains: { "-30": 0, "30-40": 0, "40-50": 0, "50-60": 0, "60-": 0 },
+    maxSupport: 0,
+    desc: "行政の無駄削減やデジタル化による歳出構造改革。直接の支持は増えないが、次ターン以降の毎ターン維持費を恒久的に10万円軽減する。",
+  },
+  {
+    id: "POL-09",
+    name: "国債発行",
+    category: "finance",
+    catLabel: "資金調達",
+    cost: -60,
+    upkeep: 15,
+    gains: { "-30": 0, "30-40": 0, "40-50": 0, "50-60": 0, "60-": 0 },
+    maxSupport: 0,
+    desc: "将来世代への借金による財源調達。発動時に予算+60万円を即座に獲得するが、次ターン以降毎ターン15万円の利払い（維持費）が発生する。",
+  },
+  {
+    id: "POL-10",
+    name: "補助金",
+    category: "finance",
+    catLabel: "資金＋支持",
+    cost: -40,
+    upkeep: 15,
+    gains: { "-30": 0, "30-40": 1, "40-50": 1, "50-60": 0, "60-": 0 },
+    maxSupport: 2,
+    desc: "国内産業・業界団体への助成と税収・献金還流。予算+40万円を得つつ現役世代2人の支持も獲得するが、既得権益化し毎ターン15万円の維持費がかかる。",
+  },
+  {
+    id: "POL-11",
+    name: "大型外資誘致",
+    category: "finance",
+    catLabel: "大型資金＋支持",
+    cost: -80,
+    upkeep: 35,
+    gains: { "-30": 2, "30-40": 2, "40-50": 0, "50-60": 0, "60-": 0 },
+    maxSupport: 4,
+    desc: "海外巨大企業の誘致による経済特需と雇用創出。予算+80万円と若年層4人の支持を獲得するが、毎ターン35万円の莫大なインフラ維持費を負う。",
+  },
+  {
+    id: "POL-12",
+    name: "スキャンダル追求",
+    category: "attack",
+    catLabel: "妨害政策",
+    cost: 20,
+    upkeep: 0,
+    gains: { "-30": 0, "30-40": 0, "40-50": 0, "50-60": 0, "60-": 0 },
+    maxSupport: 0,
+    isScandal: true,
+    desc: "対立政党の不祥事追及・ネガティブキャンペーン。自身の支持は増えないが、指定した相手1名の支持者3人を無党派（プール）へ戻させる。",
+  },
+];
+
+const PASS_POLICY = {
+  id: "POL-00",
+  name: "政策見送り（パス）",
+  category: "pass",
+  catLabel: "パス（常時選択可）",
+  cost: 0,
+  upkeep: 0,
+  gains: { "-30": 0, "30-40": 0, "40-50": 0, "50-60": 0, "60-": 0 },
+  maxSupport: 0,
+  isPass: true,
+  desc: "新規政策の発動を見送り予算を温存する（コスト0・維持費0）。ドロー改善ルール時は不要な手札を最大2枚捨てて引き直せる。",
+};
+
+// ターンカード構成（全10枚）
+function createTurnDeck() {
+  const deck = [
+    {
+      id: "TC-END",
+      type: "END",
+      name: " 終了カード（解散総選挙予告）",
+      desc: "このカードが引かれた「次のターン」をもってゲーム終了（最終ターン判定）となります！",
+    },
+    {
+      id: "TC-ADD-1",
+      type: "ADD_AGE",
+      ageKey: "-30",
+      amount: 5,
+      name: " 世代別追加カード（30代未満 +5人）",
+      desc: "30代未満 (-30) の有権者プールに 5人 追加されます。",
+    },
+    {
+      id: "TC-ADD-2",
+      type: "ADD_AGE",
+      ageKey: "30-40",
+      amount: 5,
+      name: " 世代別追加カード（30〜40代 +5人）",
+      desc: "30〜40代 (30-40) の有権者プールに 5人 追加されます。",
+    },
+    {
+      id: "TC-ADD-3",
+      type: "ADD_AGE",
+      ageKey: "40-50",
+      amount: 5,
+      name: " 世代別追加カード（40〜50代 +5人）",
+      desc: "40〜50代 (40-50) の有権者プールに 5人 追加されます。",
+    },
+    {
+      id: "TC-ADD-4",
+      type: "ADD_AGE",
+      ageKey: "50-60",
+      amount: 5,
+      name: " 世代別追加カード（50〜60代 +5人）",
+      desc: "50〜60代 (50-60) の有権者プールに 5人 追加されます。",
+    },
+    {
+      id: "TC-ADD-5",
+      type: "ADD_AGE",
+      ageKey: "60-",
+      amount: 5,
+      name: " 世代別追加カード（60代以上 +5人）",
+      desc: "60代以上 (60-) の有権者プールに 5人 追加されます。",
+    },
+    {
+      id: "TC-ADD-ALL",
+      type: "ADD_ALL",
+      amount: 3,
+      name: " 全世代追加カード（全世代 +3人ずつ）",
+      desc: "全5世代にそれぞれ 3人ずつ（合計15人）の有権者が追加されます！",
+    },
+    {
+      id: "TC-BASH-1",
+      type: "RULING_BASH",
+      name: " 与党たたき（メディア批判）",
+      desc: "現在支持者が最も多いプレイヤーは、「支持者を5人失う（場に戻す）」か「120万円支払って回避する」かの2択を迫られます！",
+    },
+    {
+      id: "TC-ADD-ALL-2",
+      type: "ADD_ALL",
+      amount: 3,
+      name: " 全世代追加カード（全世代 +3人ずつ）",
+      desc: "全5世代にそれぞれ 3人ずつ（合計15人）の有権者が追加されます！",
+    },
+    {
+      id: "TC-JANKEN",
+      type: "JANKEN",
+      name: "✊✌✋ じゃんけん勝負（突発イベント）",
+      desc: "プレイヤー間でじゃんけんを行い、負けたプレイヤー（1人負け最下位）は 50万円 を支払います！",
+    },
+  ];
+  // 【隠しルール】ゲームは最低4ターン継続する：終了カードは第3ターン以降にめくられるよう配置する
+  // （山札は末尾から引くため、終了カードを末尾2枚（第1・第2ターンに引かれる位置）以外に入れる）
+  const endIdx = deck.findIndex((c) => c.type === "END");
+  const endCard = deck.splice(endIdx, 1)[0];
+  const rest = shuffleArray(deck);
+  const insertAt = Math.floor(Math.random() * (rest.length - 1)); // 0 〜 rest.length-2
+  rest.splice(insertAt, 0, endCard);
+  return rest;
+}
+
+// 政策カード山札作成（全12種×3枚＝36枚）
+function createPolicyDeck() {
+  const deck = [];
+  POLICY_CARDS.forEach((card) => {
+    for (let i = 0; i < 3; i++) {
+      deck.push({ ...card, uid: `${card.id}_${i + 1}_${Math.random().toString(36).slice(2, 6)}` });
+    }
+  });
+  return shuffleArray(deck);
+}
+
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+// ==================== 効果音（Web Audio API シンセサイザー） ====================
+class SoundManager {
+  constructor() {
+    this.enabled = true;
+    this.ctx = null;
+  }
+
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+  }
+
+  playTone(freq = 440, duration = 0.12, type = "sine", gainVal = 0.12) {
+    if (!this.enabled) return;
+    try {
+      this.init();
+      if (!this.ctx) return;
+      if (this.ctx.state === "suspended") this.ctx.resume();
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+      gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start();
+      osc.stop(this.ctx.currentTime + duration);
+    } catch (e) {
+      // Ignore audio errors
+    }
+  }
+
+  click() {
+    this.playTone(580, 0.08, "triangle", 0.1);
+  }
+
+  cardPlay() {
+    this.playTone(440, 0.08, "sine", 0.12);
+    setTimeout(() => this.playTone(660, 0.12, "sine", 0.12), 60);
+  }
+
+  reveal() {
+    this.playTone(523.25, 0.1, "triangle", 0.14);
+    setTimeout(() => this.playTone(659.25, 0.1, "triangle", 0.14), 80);
+    setTimeout(() => this.playTone(783.99, 0.18, "triangle", 0.14), 160);
+  }
+
+  alert() {
+    this.playTone(300, 0.16, "sawtooth", 0.12);
+    setTimeout(() => this.playTone(220, 0.25, "sawtooth", 0.14), 140);
+  }
+
+  fanfare() {
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((n, idx) => {
+      setTimeout(() => this.playTone(n, 0.22, "triangle", 0.15), idx * 110);
+    });
+  }
+}
+
+const sound = new SoundManager();
+
+// ==================== ゲーム状態管理 ====================
+let gameState = null;
+
+function makePolicyCardInstance(cardId, tag = "inst") {
+  const base = POLICY_CARDS.find((c) => c.id === cardId);
+  if (!base) return null;
+  return { ...base, uid: `${base.id}_${tag}_${Math.random().toString(36).slice(2, 6)}` };
+}
+
+function createInitialGameState(config) {
+  const isTutorial = Boolean(config.isTutorial);
+  const drawImprovementEnabled =
+    config.drawImprovementEnabled !== undefined ? Boolean(config.drawImprovementEnabled) : true;
+  let pyramidKey = isTutorial ? "flat" : config.pyramidType;
+  if (pyramidKey === "random") {
+    const keys = ["flat", "fujisan", "aging"];
+    pyramidKey = keys[Math.floor(Math.random() * keys.length)];
+  }
+  const preset = PYRAMID_PRESETS[pyramidKey];
+
+  let policyDeck = createPolicyDeck();
+  let turnDeck = createTurnDeck();
+
+  if (isTutorial) {
+    // チュートリアル用：3ターンで「バラマキ・政党色」「与党たたき」「維持費と取り合い（政党色の優先）」「終了カードと最終ターン大型外資誘致」をすべて体験できる固定山札
+    const tcEnd = {
+      id: "TC-END",
+      type: "END",
+      name: " 終了カード（解散総選挙予告）",
+      desc: "このカードが引かれた「次のターン」をもってゲーム終了（最終ターン判定）となります！",
+    };
+    const tcBash = {
+      id: "TC-BASH-1",
+      type: "RULING_BASH",
+      name: " 与党たたき（メディア批判）",
+      desc: "現在支持者が最も多いプレイヤーは、「支持者を5人失う（場に戻す）」か「120万円支払って回避する」かの2択を迫られます！",
+    };
+    const tcAdd = {
+      id: "TC-ADD-ALL",
+      type: "ADD_ALL",
+      amount: 3,
+      name: " 全世代追加カード（全世代 +3人ずつ）",
+      desc: "全5世代にそれぞれ 3人ずつ（合計15人）の有権者が追加されます！",
+    };
+    // pop()で末尾から引かれるため、1T目=tcBash、2T目=tcEnd の順に配置
+    turnDeck = [tcAdd, tcEnd, tcBash];
+  }
+
+  const players = config.players.map((pCfg, idx) => {
+    const hand = [];
+    if (isTutorial && idx === 0) {
+      hand.push(
+        makePolicyCardInstance("POL-01", "tut_p1_1"),
+        makePolicyCardInstance("POL-04", "tut_p1_2"),
+        makePolicyCardInstance("POL-11", "tut_p1_3")
+      );
+    } else if (isTutorial && idx === 1) {
+      hand.push(
+        makePolicyCardInstance("POL-03", "tut_p2_1"),
+        makePolicyCardInstance("POL-05", "tut_p2_2"),
+        makePolicyCardInstance("POL-06", "tut_p2_3")
+      );
+    } else if (isTutorial && idx === 2) {
+      hand.push(
+        makePolicyCardInstance("POL-02", "tut_p3_1"),
+        makePolicyCardInstance("POL-04", "tut_p3_2"),
+        makePolicyCardInstance("POL-08", "tut_p3_3")
+      );
+    } else if (drawImprovementEnabled) {
+      // 【案A：初期手札カテゴリ保証】初期手札3枚のうち最低2枚は支持獲得系（category === "support"）を保証配布
+      for (let s = 0; s < 2; s++) {
+        const supIdx = policyDeck.findIndex((c) => c.category === "support");
+        if (supIdx !== -1) {
+          hand.push(policyDeck.splice(supIdx, 1)[0]);
+        } else if (policyDeck.length > 0) {
+          hand.push(policyDeck.pop());
+        }
+      }
+      policyDeck = shuffleArray(policyDeck);
+      if (policyDeck.length > 0) {
+        hand.push(policyDeck.pop());
+      }
+    } else {
+      for (let i = 0; i < 3; i++) {
+        if (policyDeck.length > 0) hand.push(policyDeck.pop());
+      }
+    }
+    return {
+      id: idx + 1,
+      code: `P${idx + 1}`,
+      name: pCfg.name || `プレイヤー${idx + 1}`,
+      type: pCfg.type, // 'human', 'cpu_balanced', 'cpu_aggressive', 'cpu_fiscal'
+      budget: 200, // 初期予算 200万円
+      supporters: { "-30": 0, "30-40": 0, "40-50": 0, "50-60": 0, "60-": 0 },
+      hand,
+      activePolicies: [], // 発動済み政策カード履歴（維持コスト計算用）
+      bankrupt: false,
+      bankruptTurn: null,
+      selectedCard: null, // このターン選択した政策カード
+      scandalTargetId: null, // スキャンダル追求の対象プレイヤーID
+      mulliganUsed: false, // 案A：第1ターンの初期手札引き直し（マリガン）使用済みフラグ
+      mulliganDetail: null, // 案A：マリガン実行結果メモ
+      passExchangeDetail: null, // 案C：パス時の手札入れ替え結果メモ
+    };
+  });
+
+  if (isTutorial) {
+    // 毎ターンのフェーズ1でP1, P2, P3が順番にpop()するドローカードを末尾にセット
+    // 1T目ドロー: P1=POL-05(子育て教育支援), P2=POL-04, P3=POL-03
+    // 2T目ドロー: P1=POL-07(富の再分配), P2=POL-09, P3=POL-02
+    // 3T目ドロー: P1=POL-09(国債発行), P2=POL-01, P3=POL-04
+    policyDeck.push(
+      makePolicyCardInstance("POL-04", "tut_d3_p3"),
+      makePolicyCardInstance("POL-01", "tut_d3_p2"),
+      makePolicyCardInstance("POL-09", "tut_d3_p1"),
+      makePolicyCardInstance("POL-02", "tut_d2_p3"),
+      makePolicyCardInstance("POL-09", "tut_d2_p2"),
+      makePolicyCardInstance("POL-07", "tut_d2_p1"),
+      makePolicyCardInstance("POL-03", "tut_d1_p3"),
+      makePolicyCardInstance("POL-04", "tut_d1_p2"),
+      makePolicyCardInstance("POL-05", "tut_d1_p1")
+    );
+  }
+
+  return {
+    config,
+    isTutorial,
+    drawImprovementEnabled,
+    pyramidKey,
+    pyramidName: preset.name,
+    initialPools: { ...preset.pools },
+    pools: { ...preset.pools },
+    players,
+    policyDeck,
+    policyDiscard: [],
+    turnDeck,
+    drawnTurnCards: [],
+    turn: 1,
+    phase: 1, // 1: ドロー, 2: 維持費, 3: 同時選択, 4: コスト＆支持獲得, 5: ターンカード
+    endCardDrawn: false, // 終了カードが既に引かれたか
+    finalTurnNumber: null, // 終了カードが引かれた次のターン番号
+    selectingPlayerIndex: 0, // フェーズ3で選択中のプレイヤーindex
+    logs: [],
+    isGameOver: false,
+  };
+}
+
+function drawOnePolicyCard() {
+  if (!gameState) return null;
+  if (gameState.policyDeck.length === 0 && gameState.policyDiscard.length > 0) {
+    gameState.policyDeck = shuffleArray(gameState.policyDiscard);
+    gameState.policyDiscard = [];
+  }
+  return gameState.policyDeck.length > 0 ? gameState.policyDeck.pop() : null;
+}
+
+// ==================== ヘルパー計算関数 ====================
+
+function getPlayerTotalSupporters(player) {
+  return AGE_GROUPS.reduce((sum, g) => sum + (player.supporters[g.key] || 0), 0);
+}
+
+// 政党交付金：毎ターン、支持者1人あたり1万円（10,000円）を受け取る
+const PARTY_SUBSIDY_PER_SUPPORTER = 1;
+
+function getPlayerSubsidy(player) {
+  return getPlayerTotalSupporters(player) * PARTY_SUBSIDY_PER_SUPPORTER;
+}
+
+function fmtMan(n) {
+  const v = Math.round(n * 10) / 10;
+  return Number.isInteger(v) ? String(v) : v.toFixed(1);
+}
+
+function getPlayerUpkeep(player) {
+  return player.activePolicies.reduce((sum, card) => sum + card.upkeep, 0);
+}
+
+function getPlayerBudgetConvertedSupport(player) {
+  if (player.bankrupt || player.budget <= 0) return 0;
+  return Math.floor(player.budget / 20);
+}
+
+function getPlayerFinalScore(player) {
+  if (player.bankrupt) return -1;
+  return getPlayerTotalSupporters(player) + getPlayerBudgetConvertedSupport(player);
+}
+
+function getPlayerLiveRank(player) {
+  if (!gameState) return 1;
+  const sorted = [...gameState.players].sort((a, b) => {
+    if (a.bankrupt !== b.bankrupt) return a.bankrupt ? 1 : -1;
+    const scoreDiff = getPlayerFinalScore(b) - getPlayerFinalScore(a);
+    if (scoreDiff !== 0) return scoreDiff;
+    return b.budget - a.budget;
+  });
+  return sorted.findIndex((p) => p.id === player.id) + 1;
+}
+
+function getAlivePlayers() {
+  return gameState.players.filter((p) => !p.bankrupt);
+}
+
+/**
+ * 現在画面に表示すべき対象プレイヤー（自分の情報）を取得
+ */
+function getFocusedPlayer() {
+  if (!gameState) return null;
+  if (
+    gameState.phase === 3 &&
+    gameState.selectingPlayerIndex < gameState.players.length &&
+    gameState.players[gameState.selectingPlayerIndex] &&
+    !gameState.players[gameState.selectingPlayerIndex].bankrupt &&
+    gameState.players[gameState.selectingPlayerIndex].type === "human"
+  ) {
+    return gameState.players[gameState.selectingPlayerIndex];
+  }
+  return (
+    gameState.players.find((p) => !p.bankrupt && p.type === "human") ||
+    gameState.players.find((p) => p.type === "human") ||
+    gameState.players[0]
+  );
+}
+
+/**
+ * 世代ごとの政党色（単独最多支持者プレイヤー）を取得
+ * @param {string} ageKey
+ * @param {Array<number>} candidateIds 対象プレイヤーID配列（省略時は全プレイヤー）
+ * @returns {number|null} 単独最多のプレイヤーID（同数または全員0ならnull）
+ */
+function getDominantPlayerIdForAge(ageKey, candidateIds = null) {
+  const targets = candidateIds
+    ? gameState.players.filter((p) => candidateIds.includes(p.id))
+    : gameState.players;
+
+  let maxVal = -1;
+  let maxIds = [];
+
+  targets.forEach((p) => {
+    const val = p.supporters[ageKey] || 0;
+    if (val > maxVal) {
+      maxVal = val;
+      maxIds = [p.id];
+    } else if (val === maxVal) {
+      maxIds.push(p.id);
+    }
+  });
+
+  if (maxIds.length === 1 && maxVal > 0) {
+    return maxIds[0];
+  }
+  return null;
+}
+
+/**
+ * 同時発動時の按分分配計算（公式ルールブック【6】＆【8】完全準拠）
+ * @param {number} pool 対象世代の現在プール残数
+ * @param {Array<{id: number, name: string, req: number, existingSup: number}>} entries
+ */
+function calculateProportionalAllocation(pool, entries) {
+  const activeEntries = entries.filter((e) => e.req > 0);
+  const totalReq = activeEntries.reduce((s, e) => s + e.req, 0);
+
+  if (totalReq === 0 || pool <= 0) {
+    return {
+      conflict: false,
+      totalReq,
+      totalAllocated: 0,
+      remainedPool: pool,
+      dominantPlayerId: null,
+      results: entries.map((e) => ({
+        ...e,
+        theoretical: 0,
+        allocated: 0,
+        roundingRule: "なし",
+      })),
+    };
+  }
+
+  // プール残数が要求合計以上なら競合なし（全員要求通り獲得）
+  if (pool >= totalReq) {
+    return {
+      conflict: false,
+      totalReq,
+      totalAllocated: totalReq,
+      remainedPool: pool - totalReq,
+      dominantPlayerId: null,
+      results: entries.map((e) => ({
+        ...e,
+        theoretical: e.req,
+        allocated: e.req,
+        roundingRule: e.req > 0 ? "競合なし（満額獲得）" : "-",
+      })),
+    };
+  }
+
+  // 競合発生（pool < totalReq）
+  // 政党色（その世代で既存支持者が単独最多の党）＝取り合いで最優先になる党
+  let maxSup = -1;
+  let topIds = [];
+  entries.forEach((e) => {
+    if (e.existingSup > maxSup) {
+      maxSup = e.existingSup;
+      topIds = [e.id];
+    } else if (e.existingSup === maxSup) {
+      topIds.push(e.id);
+    }
+  });
+  const colorHolderId = topIds.length === 1 && maxSup > 0 ? topIds[0] : null;
+
+  // 【取り合いルール】その世代の既存支持者が多い党から順に、要求分をプール残数から取っていく
+  const sorted = [...activeEntries].sort((a, b) => b.existingSup - a.existingSup);
+  const groups = [];
+  sorted.forEach((e) => {
+    const last = groups[groups.length - 1];
+    if (last && last[0].existingSup === e.existingSup) last.push(e);
+    else groups.push([e]);
+  });
+
+  let remaining = pool;
+  const allocMap = {};
+  const ruleMap = {};
+  const rankMap = {};
+  groups.forEach((grp, gi) => {
+    const rank = gi + 1;
+    const groupReq = grp.reduce((s, e) => s + e.req, 0);
+    grp.forEach((e) => (rankMap[e.id] = rank));
+    if (remaining <= 0) {
+      grp.forEach((e) => {
+        allocMap[e.id] = 0;
+        ruleMap[e.id] = `順位${rank}：プール残りなし`;
+      });
+    } else if (remaining >= groupReq) {
+      grp.forEach((e) => {
+        allocMap[e.id] = e.req;
+        ruleMap[e.id] = `順位${rank}：要求どおり獲得`;
+      });
+      remaining -= groupReq;
+    } else if (grp.length === 1) {
+      const e = grp[0];
+      allocMap[e.id] = remaining;
+      ruleMap[e.id] = `順位${rank}：残りをすべて獲得（要求${e.req}→${remaining}）`;
+      remaining = 0;
+    } else {
+      // 支持者数が同数の党が複数いて残りが足りない場合は、要求数に応じて按分（切り下げ）
+      let used = 0;
+      grp.forEach((e) => {
+        const a = Math.floor((remaining * e.req) / groupReq + 1e-9);
+        allocMap[e.id] = a;
+        used += a;
+        ruleMap[e.id] = `順位${rank}（同数）：按分（切り下げ）`;
+      });
+      remaining -= used;
+    }
+  });
+
+  const totalAllocated = pool - remaining;
+  const results = entries.map((e) => {
+    if (e.req <= 0) return { ...e, theoretical: 0, allocated: 0, roundingRule: "-" };
+    return {
+      ...e,
+      theoretical: (pool * e.req) / totalReq,
+      allocated: allocMap[e.id] || 0,
+      roundingRule: ruleMap[e.id] || "-",
+      rank: rankMap[e.id],
+    };
+  });
+
+  return {
+    conflict: true,
+    ruleMode: "priority",
+    totalReq,
+    totalAllocated,
+    remainedPool: Math.max(0, remaining),
+    dominantPlayerId: colorHolderId,
+    order: sorted.map((e) => ({ id: e.id, code: e.code, existingSup: e.existingSup })),
+    results,
+  };
+}
+/**
+ * プレイヤーの支持者を指定人数だけ場（有権者プール）に戻す
+ */
+function returnSupportersToPool(player, count) {
+  let remainingToReturn = count;
+  const returnedByAge = { "-30": 0, "30-40": 0, "40-50": 0, "50-60": 0, "60-": 0 };
+
+  while (remainingToReturn > 0) {
+    const availableAges = AGE_GROUPS.map((g) => g.key).filter((k) => player.supporters[k] > 0);
+    if (availableAges.length === 0) break;
+
+    let maxCount = -1;
+    let candidates = [];
+    availableAges.forEach((k) => {
+      const c = player.supporters[k];
+      if (c > maxCount) {
+        maxCount = c;
+        candidates = [k];
+      } else if (c === maxCount) {
+        candidates.push(k);
+      }
+    });
+
+    // チュートリアル時は第2ターンで30-40代の政党色（優先獲得）を実演するため、同数時は30-40以外から優先返却
+    if (gameState && gameState.isTutorial && player.id === 1 && candidates.length > 1) {
+      const non3040 = candidates.filter((k) => k !== "30-40");
+      if (non3040.length > 0) candidates = non3040;
+    }
+
+    const chosenKey = candidates[Math.floor(Math.random() * candidates.length)];
+    player.supporters[chosenKey] -= 1;
+    gameState.pools[chosenKey] += 1;
+    returnedByAge[chosenKey] += 1;
+    remainingToReturn -= 1;
+  }
+
+  const totalReturned = Object.values(returnedByAge).reduce((a, b) => a + b, 0);
+  return { totalReturned, returnedByAge };
+}
+
+function addLog(text, level = "normal") {
+  if (!gameState) return;
+  gameState.logs.unshift({
+    turn: gameState.turn,
+    text,
+    level,
+  });
+}
+
+// ==================== CPU AI 思考ルーチン ====================
+
+function decideCpuMove(cpuPlayer) {
+  // チュートリアルモード時は、政党色や按分分配を分かりやすく実演するためCPUの行動を固定
+  if (gameState.isTutorial) {
+    if (gameState.turn === 1) {
+      const targetId = cpuPlayer.id === 2 ? "POL-03" : "POL-02";
+      const found = cpuPlayer.hand.find((c) => c.id === targetId) || cpuPlayer.hand[0] || PASS_POLICY;
+      return { card: found, targetId: null };
+    }
+    if (gameState.turn === 2) {
+      // 2ターン目は30-40代で競合（取り合い）を起こして政党色（優先獲得）を体験させる
+      const targetId = cpuPlayer.id === 2 ? "POL-05" : "POL-04";
+      const found = cpuPlayer.hand.find((c) => c.id === targetId) || cpuPlayer.hand[0] || PASS_POLICY;
+      return { card: found, targetId: null };
+    }
+  }
+
+  const currentUpkeep = getPlayerUpkeep(cpuPlayer);
+  const hand = cpuPlayer.hand;
+  const candidates = [...hand, PASS_POLICY];
+
+  let bestCard = PASS_POLICY;
+  let bestTargetId = null;
+  let bestScore = -9999;
+
+  const expectedRemainingTurns = gameState.endCardDrawn
+    ? 0
+    : Math.max(1, Math.min(3, Math.ceil(gameState.turnDeck.length * 0.45)));
+
+  candidates.forEach((card) => {
+    const budgetAfterCost = cpuPlayer.budget - card.cost;
+    if (budgetAfterCost <= 0) return;
+
+    const nextUpkeep = currentUpkeep + card.upkeep;
+    const budgetNextTurn = budgetAfterCost - nextUpkeep;
+
+    if (!gameState.endCardDrawn && budgetNextTurn <= 0) {
+      return;
+    }
+
+    let expectedSupportGain = 0;
+    AGE_GROUPS.forEach((g) => {
+      const req = card.gains[g.key] || 0;
+      if (req > 0) {
+        const poolAvail = gameState.pools[g.key] || 0;
+        const actualGain = Math.min(req, poolAvail);
+        const domId = getDominantPlayerIdForAge(g.key);
+        const domBonus = domId === cpuPlayer.id ? 1.15 : 1.0;
+        expectedSupportGain += actualGain * domBonus;
+      }
+    });
+
+    let targetId = null;
+    if (card.isScandal) {
+      const opponents = getAlivePlayers().filter((p) => p.id !== cpuPlayer.id);
+      if (opponents.length === 0) return;
+      opponents.sort((a, b) => getPlayerTotalSupporters(b) - getPlayerTotalSupporters(a));
+      const topOpp = opponents[0];
+      const oppSup = getPlayerTotalSupporters(topOpp);
+      if (oppSup < 2) return;
+      targetId = topOpp.id;
+      expectedSupportGain = Math.min(3, oppSup) * 0.85;
+    }
+
+    const totalCostOverGame = card.cost + card.upkeep * expectedRemainingTurns;
+    const subsidyGain = (expectedSupportGain * PARTY_SUBSIDY_PER_SUPPORTER * expectedRemainingTurns) / 20;
+    const financialSupportImpact = -totalCostOverGame / 20 + subsidyGain;
+
+    let score = 0;
+    if (cpuPlayer.type === "cpu_aggressive") {
+      score = expectedSupportGain * 1.45 + financialSupportImpact * 0.7;
+    } else if (cpuPlayer.type === "cpu_fiscal") {
+      score = expectedSupportGain * 1.0 + financialSupportImpact * 1.25;
+      if (budgetNextTurn < 60 && !gameState.endCardDrawn) score -= 3;
+    } else {
+      score = expectedSupportGain * 1.2 + financialSupportImpact * 0.95;
+    }
+
+    if (card.isPass) {
+      // ドロー運改善ルール（案C）がONの時、手札に腐ったカードがあればパス（＋手札入れ替え）の価値を上げる
+      score = gameState.drawImprovementEnabled && cpuPlayer.hand.length >= 2 ? 0.55 : 0.1;
+    }
+
+    score += (Math.random() - 0.5) * 0.25;
+
+    if (score > bestScore) {
+      bestScore = score;
+      bestCard = card;
+      bestTargetId = targetId;
+    }
+  });
+
+  return { card: bestCard, targetId: bestTargetId };
+}
+
+/**
+ * カードを手札に残す価値のスコア評価（CPUのマリガン・パス時入れ替え判断用）
+ */
+function scoreCardForKeep(player, card) {
+  let supGain = 0;
+  AGE_GROUPS.forEach((g) => {
+    const req = card.gains[g.key] || 0;
+    if (req > 0) {
+      supGain += Math.min(req, gameState.pools[g.key] || 0);
+    }
+  });
+  if (card.isScandal) {
+    return gameState.turn === 1 ? 0.4 : 1.5;
+  }
+  const estTurns = gameState.endCardDrawn ? 0 : 2.5;
+  const net = supGain - (card.cost + card.upkeep * estTurns) / 20;
+  // 大型外資誘致(POL-11)は最終ターン用に1枚保持する価値があるが、1ターン目初動では別カードの方が動きやすい場合もある
+  if (card.id === "POL-11") return gameState.endCardDrawn ? 8.0 : 0.8;
+  return net;
+}
+
+/**
+ * 案A：CPUの第1ターン初期手札マリガン（引き直し）処理
+ */
+function executeCpuTurn1Mulligan(cpuPlayer) {
+  if (!gameState || !gameState.drawImprovementEnabled || gameState.isTutorial) return;
+  if (gameState.turn !== 1 || cpuPlayer.mulliganUsed) return;
+
+  cpuPlayer.mulliganUsed = true;
+  const scored = cpuPlayer.hand.map((c) => ({ card: c, score: scoreCardForKeep(cpuPlayer, c) }));
+  scored.sort((a, b) => a.score - b.score);
+
+  // スコアが低い（現在のピラミッド環境で噛み合わない・序盤に使いにくい）カードを最大2枚まで引き直す
+  const toReplace = scored.filter((item) => item.score < 0.6).slice(0, 2);
+  if (toReplace.length === 0) return;
+
+  const returnedCards = [];
+  toReplace.forEach((item) => {
+    const idx = cpuPlayer.hand.findIndex((c) => c.uid === item.card.uid);
+    if (idx !== -1) {
+      returnedCards.push(cpuPlayer.hand.splice(idx, 1)[0]);
+    }
+  });
+
+  if (returnedCards.length > 0) {
+    gameState.policyDeck.push(...returnedCards);
+    gameState.policyDeck = shuffleArray(gameState.policyDeck);
+    for (let i = 0; i < returnedCards.length; i++) {
+      const drawn = drawOnePolicyCard();
+      if (drawn) cpuPlayer.hand.push(drawn);
+    }
+    cpuPlayer.mulliganDetail = `初期手札${returnedCards.length}枚を引き直し`;
+    addLog(` 【案A：マリガン】${cpuPlayer.code} ${cpuPlayer.name} が初期手札を ${returnedCards.length}枚 引き直しました。`);
+  }
+}
+
+/**
+ * 案C：CPUが「政策見送り（パス）」を選んだ際の手札入れ替え（ルーティング）処理
+ */
+function executeCpuPassLooting(cpuPlayer) {
+  if (!gameState || !gameState.drawImprovementEnabled || cpuPlayer.hand.length === 0) {
+    cpuPlayer.passExchangeDetail = null;
+    return;
+  }
+
+  const scored = cpuPlayer.hand.map((c) => ({ card: c, score: scoreCardForKeep(cpuPlayer, c) }));
+  scored.sort((a, b) => a.score - b.score);
+
+  const toDiscard = scored.filter((item) => item.score < 1.2).slice(0, 2);
+  if (toDiscard.length === 0) {
+    cpuPlayer.passExchangeDetail = "手札温存（入れ替え0枚）";
+    return;
+  }
+
+  const discardedNames = [];
+  toDiscard.forEach((item) => {
+    const idx = cpuPlayer.hand.findIndex((c) => c.uid === item.card.uid);
+    if (idx !== -1) {
+      const removed = cpuPlayer.hand.splice(idx, 1)[0];
+      gameState.policyDiscard.push(removed);
+      discardedNames.push(removed.name);
+    }
+  });
+
+  for (let i = 0; i < discardedNames.length; i++) {
+    const drawn = drawOnePolicyCard();
+    if (drawn) cpuPlayer.hand.push(drawn);
+  }
+
+  cpuPlayer.passExchangeDetail = ` 手札${discardedNames.length}枚を入れ替え（捨て札：${discardedNames.join("・")}）`;
+  addLog(` 【案C：パス手札入れ替え】${cpuPlayer.code} ${cpuPlayer.name} がパスを選択し、不要な手札 ${discardedNames.length}枚 を捨てて引き直しました。`);
+}
+
+// ====================  チュートリアル・ガイド描画 ====================
+
+function getTutorialRecommendedCardId() {
+  if (!gameState || !gameState.isTutorial || gameState.phase !== 3) return null;
+  if (gameState.turn === 1) return "POL-01"; // 1T目：バラマキ
+  if (gameState.turn === 2) return "POL-05"; // 2T目：子育て教育支援（按分分配の実演）
+  if (gameState.turn === 3) return "POL-11"; // 3T目（最終ターン）：大型外資誘致
+  return null;
+}
+
+function renderTutorialCoachPanel() {
+  const panel = document.getElementById("tutorial-coach-panel");
+  if (!panel) return;
+  if (!gameState || !gameState.isTutorial) {
+    panel.classList.add("hidden");
+    return;
+  }
+
+  panel.classList.remove("hidden");
+
+  let stepBadge = "";
+  let title = "";
+  let bodyHtml = "";
+  let actionText = "";
+
+  if (gameState.turn === 1 && gameState.phase === 3) {
+    stepBadge = " チュートリアル Step 1 / 6（第1ターン：カード選択）";
+    title = "① 勝敗を決める「最終換算スコア」と、初手の「政党色（★地盤）」確保";
+    bodyHtml = `
+      <div>・このゲームの勝敗は、単なる支持者数ではなく <strong>「最終換算スコア ＝ 支持者数 ＋ 残金換算（残金÷20万円の切り捨て）」</strong> で決まります（上の黄色枠にリアルタイム表示されています）。</div>
+      <div>・つまり <strong>「20万円 ＝ 支持者1人」</strong> の価値があります。手札にある「大型外資誘致」は予算+80万円を貰えますが、<strong>毎ターン35万円の維持費</strong>がかかるため、第1ターンに使うと途中で破産してしまいます。</div>
+      <div>・一方、<strong>「バラマキ（コスト70万＝3.5人分、維持費20万＝1人分/T）」</strong>は、一気に<strong>全5世代から2人ずつ（計10人）</strong>を獲得でき、各世代の単独トップである<strong>「★政党色（地盤）」</strong>を先取りできます！</div>
+    `;
+    actionText = " 下の手札から緑枠でハイライトされた「バラマキ」をクリックして発動してみましょう！";
+  } else if (gameState.turn === 1 && gameState.phase === 4) {
+    stepBadge = " チュートリアル Step 2 / 6（第1ターン：実行結果と政党色）";
+    title = "② 世代別の「★政党色（単独最多）」を確認しよう！";
+    bodyHtml = `
+      <div>・中央の「有権者プール＆世代別 政党色」パネルを見てください！</div>
+      <div>・あなたが「バラマキ」で全世代2人ずつ獲得した結果、<strong>「50-60代」「40-50代」「30-40代」であなたが単独最多となり、青い『★政党色: P1』バッジが点灯</strong>しました！</div>
+      <div>・この「★政党色」を持っている世代では、今後プール残数が足りなくなって他党と取り合いになった際、<strong>あなたが最優先で要求分を獲得でき、他党はあなたが取った残りしか取れません</strong>というとても有利な扱いを受けられます。</div>
+    `;
+    actionText = " 「 ターンカードをめくる ▶」ボタンを押して、ターン終了時のイベントを見てみましょう！";
+  } else if (gameState.turn === 1 && gameState.phase === 5) {
+    stepBadge = " チュートリアル Step 3 / 6（第1ターン：ターンカード「与党たたき」）";
+    title = "③ 支持者トップ（与党）が狙われる「与党たたき」の対処法";
+    bodyHtml = `
+      <div>・毎ターンの終わりに山札（全10枚）から「ターンカード」が1枚めくられます。今回は<strong>「 与党たたき」</strong>が出ました！</div>
+      <div>・現在、支持者数が10人で単独トップ（★与党）のあなたに<strong>「支持者を5人失う」か「120万円払う」かの2択</strong>が迫られました。</div>
+      <div>・ここで重要テクニック：<strong>120万円は最終スコア換算で「6人分（120÷20）」の価値</strong>があり、さらに予算が減って破産リスクも高まります。そのため、<strong>必ず「支持者を5人失う（＝5人分の損失で済む）」を選ぶのが正解</strong>です！（実戦では、与党たたきが出るまであえて支持者数2位でしゃがむ戦術も有効です）</div>
+    `;
+    actionText = " 「➡ 第 2 ターンへ進む ▶」ボタンを押して次のターンへ進みましょう！";
+  } else if (gameState.turn === 2 && gameState.phase === 3) {
+    stepBadge = " チュートリアル Step 4 / 6（第2ターン：維持費と「取り合い」の体験）";
+    title = "④ 毎ターンの維持費支払いと、競合時の「取り合い（政党色が優先）」";
+    bodyHtml = `
+      <div>・第2ターン開始時に、<strong>政党交付金（支持者1人×1万円＝支持者10人で+10万円）</strong>が入り、前ターンに使った「バラマキ」の<strong>維持費（-20万円）</strong>が自動で差し引かれました。維持費はゲーム終了まで毎ターン発生しますが、支持者が多いほど交付金で相殺できます。</div>
+      <div>・さて、現在「30-40代」のプール残数は <strong>4人</strong> で、あなたは「30-40代」で<strong>★政党色（2人保有で単独最多）</strong>を持っています。</div>
+      <div>・ここで「子育て教育支援（30-40代を3人要求）」を使うと、CPUも同時に30-40代を要求するためプール残数（4人）が不足し、<strong>「取り合い（競合）」</strong>が発生します！★政党色の力を確かめてみましょう！</div>
+    `;
+    actionText = " 緑枠でハイライトされた「子育て教育支援（-30:+2人, 30-40:+3人）」をクリックして発動してみましょう！";
+  } else if (gameState.turn === 2 && gameState.phase === 4) {
+    stepBadge = " チュートリアル Step 5 / 6（第2ターン：取り合いの結果）";
+    title = "⑤ あなたが3人、CPUはほぼ獲得できず！これが★政党色の威力！";
+    bodyHtml = `
+      <div>・下のオレンジ色の解説枠<strong>「 【30〜40代】で取り合い（競合）が発生しました！」</strong>に注目してください！</div>
+      <div>・プール残数4人に対し、あなた（要求3人）・P2（要求3人）・P3（要求1人）の計7人の要求がぶつかりました。</div>
+      <div>・あなた・P2・P3が同じ世代を要求しましたが、<strong>支持者の多い順（あなた→P3→P2）に要求分を取った結果、あなたが「3人」、P3が「1人」を獲得し、支持者のいないP2は残りがなく「0人」</strong>でした！</div>
+    `;
+    actionText = " 「 ターンカードをめくる ▶」ボタンを押して第2ターンのターンカードをめくりましょう！";
+  } else if ((gameState.turn === 2 && gameState.phase === 5) || (gameState.turn === 3 && gameState.phase === 3)) {
+    stepBadge = " チュートリアル Step 6 / 6（最終ターン：維持費0回の必殺コンボ！）";
+    title = "⑥ 必勝の決め手！「終了カード」が出たら資金調達カードを解放せよ！";
+    bodyHtml = `
+      <div>・ターンカードから<strong>「 終了カード」</strong>が出ました！ルールにより、<strong>次の「第3ターン」が最終ターン</strong>となります。</div>
+      <div>・<strong>【最大の必勝テクニック】</strong> 最終ターンに発動したカードは、次のターンが存在しないため<strong>「維持費を1回も払わずにゲーム終了」</strong>します！</div>
+      <div>・手札に温存しておいた<strong>「大型外資誘致（予算+80万円 ＆ 支持者+4人 ／ 維持費35万）」</strong>を見てください。最終ターンにこれを使うと、維持費35万円を1回も払うことなく、<strong>即座に予算+80万円（＝残金換算スコア+4人分！）＋支持者最大4人＝合計+8人相当のスコア</strong>を一撃で稼げます！</div>
+    `;
+    actionText =
+      gameState.turn === 2
+        ? " 「➡ 第 3 ターンへ進む ▶」を押して最終ターンへ入りましょう！"
+        : " 手札の「大型外資誘致（最終ターン特需）」をクリックして、大逆転フィニッシュを決めましょう！";
+  } else {
+    stepBadge = " チュートリアル完了間近！";
+    title = " お見事です！最終結果を確認しましょう";
+    bodyHtml = `
+      <div>・「大型外資誘致」により予算が一気に+80万円（換算支持+4人）増え、支持者も加算されました！</div>
+      <div>・これで基本ルールと必勝法（①20万円＝1人換算、②序盤のバラマキと★政党色確保、③与党たたき対策、④最終ターンの資金調達カード解放）はすべてマスターです！</div>
+    `;
+    actionText = " 「 最終結果発表へ進む ▶」ボタンを押して最終ランキングを確認しましょう！";
+  }
+
+  panel.innerHTML = `
+    <div class="tutorial-coach-top">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span class="tutorial-step-badge">${stepBadge}</span>
+        <span class="tutorial-coach-title">${title}</span>
+      </div>
+      <button type="button" id="btn-exit-tutorial-guide" class="btn-secondary btn-sm">ガイド表示を閉じる</button>
+    </div>
+    <div class="tutorial-coach-body">
+      ${bodyHtml}
+      <div class="tutorial-action-callout">${actionText}</div>
+    </div>
+  `;
+
+  const closeBtn = document.getElementById("btn-exit-tutorial-guide");
+  if (closeBtn) {
+    closeBtn.onclick = () => {
+      gameState.isTutorial = false;
+      renderAll();
+    };
+  }
+}
+
+// ==================== UI レンダリング（シンプル集中UI） ====================
+
+function renderSupporterAgeBreakdownHtml(player) {
+  return AGE_GROUPS.map((g) => {
+    const count = player.supporters[g.key] || 0;
+    const domId = getDominantPlayerIdForAge(g.key);
+    const isDom = domId === player.id;
+    return `<span class="sup-age-chip ${count > 0 ? "has-sup" : ""} ${isDom ? "is-dom" : ""}" title="${g.label}: ${count}人${isDom ? "（この年代で単独最多・政党色あり）" : ""}">${g.short}:<b>${count}</b>人${isDom ? "★" : ""}</span>`;
+  }).join("");
+}
+
+function renderAll() {
+  if (!gameState) return;
+
+  // 0. チュートリアルパネルの更新
+  renderTutorialCoachPanel();
+
+  // 1. 自分のステータス（最終換算スコア・支持者・現在の予算・現在の維持費）＆ターン表示を更新
+  const turnBadgeEl = document.getElementById("turn-badge");
+  if (turnBadgeEl) {
+    turnBadgeEl.textContent = `${gameState.isTutorial ? " " : ""}第 ${gameState.turn} ターン`;
+  }
+
+  const finalAlert = document.getElementById("final-turn-alert");
+  if (finalAlert) {
+    if (gameState.endCardDrawn) {
+      finalAlert.classList.remove("hidden");
+    } else {
+      finalAlert.classList.add("hidden");
+    }
+  }
+
+  // 現在支持者数トップ（与党たたき対象）を計算
+  const alive = getAlivePlayers();
+  let maxSup = -1;
+  alive.forEach((p) => {
+    const s = getPlayerTotalSupporters(p);
+    if (s > maxSup) maxSup = s;
+  });
+
+  const focusedPlayer = getFocusedPlayer();
+  if (focusedPlayer) {
+    const mySup = getPlayerTotalSupporters(focusedPlayer);
+    const myConv = getPlayerBudgetConvertedSupport(focusedPlayer);
+    const myTotalScore = getPlayerFinalScore(focusedPlayer);
+    const myRank = getPlayerLiveRank(focusedPlayer);
+    const isMyTop = !focusedPlayer.bankrupt && mySup > 0 && mySup === maxSup;
+
+    const pillEl = document.getElementById("active-player-pill");
+    if (pillEl) {
+      pillEl.innerHTML = `${focusedPlayer.code} ${focusedPlayer.name}${isMyTop ? ' <span class="ruling-mini-badge">与党</span>' : ""}`;
+      pillEl.className = `active-player-pill p${focusedPlayer.id}-bg`;
+    }
+
+    const totalScoreEl = document.getElementById("my-total-score-val");
+    if (totalScoreEl) {
+      totalScoreEl.textContent = focusedPlayer.bankrupt ? "破産" : myTotalScore;
+    }
+
+    const rankBadgeEl = document.getElementById("my-score-rank-badge");
+    if (rankBadgeEl) {
+      rankBadgeEl.textContent = focusedPlayer.bankrupt ? "脱落" : `${myRank}位`;
+    }
+
+    const formulaSubEl = document.getElementById("my-score-formula-sub");
+    if (formulaSubEl) {
+      formulaSubEl.innerHTML = focusedPlayer.bankrupt
+        ? `破産`
+        : `支持 ${mySup} ＋ 残金 ${myConv}`;
+    }
+
+    const supEl = document.getElementById("my-supporters-val");
+    if (supEl) {
+      supEl.textContent = mySup;
+    }
+
+    const myBreakdownEl = document.getElementById("my-supporters-breakdown");
+    if (myBreakdownEl) {
+      myBreakdownEl.innerHTML = renderSupporterAgeBreakdownHtml(focusedPlayer);
+    }
+
+    const budgetEl = document.getElementById("my-budget-val");
+    if (budgetEl) {
+      budgetEl.textContent = fmtMan(focusedPlayer.budget);
+      budgetEl.classList.toggle("danger-val", focusedPlayer.budget <= 40);
+    }
+
+    const upkeep = getPlayerUpkeep(focusedPlayer);
+    const upkeepEl = document.getElementById("my-upkeep-val");
+    const upkeepUnitEl = document.getElementById("my-upkeep-unit");
+    if (upkeepEl) {
+      if (upkeep >= 0) {
+        upkeepEl.textContent = upkeep;
+        upkeepEl.classList.remove("income-val");
+        if (upkeepUnitEl) upkeepUnitEl.textContent = `万 / T`;
+      } else {
+        upkeepEl.textContent = `+${Math.abs(upkeep)}`;
+        upkeepEl.classList.add("income-val");
+        if (upkeepUnitEl) upkeepUnitEl.textContent = `万 / T（収入）`;
+      }
+    }
+
+    const subsidySubEl = document.getElementById("my-subsidy-sub");
+    if (subsidySubEl) {
+      subsidySubEl.textContent = `政党交付金 +${fmtMan(getPlayerSubsidy(focusedPlayer))}万/T`;
+    }
+
+    // 対戦相手（スコア・残金のみ。世代別の支持者数はピラミッド側に表示）
+    const oppRowEl = document.getElementById("opponents-status-row");
+    if (oppRowEl) {
+      const opponents = gameState.players.filter((p) => p.id !== focusedPlayer.id);
+      oppRowEl.innerHTML = opponents
+        .map((opp) => {
+          const oppSup = getPlayerTotalSupporters(opp);
+          const oppTotal = getPlayerFinalScore(opp);
+          const isOppTop = !opp.bankrupt && oppSup > 0 && oppSup === maxSup;
+          return `
+            <div class="opponent-mini-card p${opp.id}-border-left ${opp.bankrupt ? "opp-bankrupt" : ""}">
+              <div class="opp-card-main">
+                <div class="opp-name-group">
+                  <span class="player-badge p${opp.id}-bg">${opp.code}</span>
+                  <span class="opp-name">${opp.name.split("（")[0]}</span>
+                  ${isOppTop ? `<span class="opp-ruling-tag">与党</span>` : ""}
+                  ${opp.bankrupt ? `<span class="opp-bankrupt-tag">破産</span>` : ""}
+                </div>
+                <div class="opp-stats-group">
+                  <span class="opp-stat-pill">スコア <strong>${opp.bankrupt ? "-" : oppTotal}</strong></span>
+                  <span class="opp-stat-pill">支持 <strong>${oppSup}</strong></span>
+                  <span class="opp-stat-pill">残金 <strong class="${opp.budget <= 40 ? "low-budget" : ""}">${fmtMan(opp.budget)}</strong></span>
+                </div>
+              </div>
+              <div class="sup-age-breakdown opp-age-breakdown">
+                ${renderSupporterAgeBreakdownHtml(opp)}
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+  }
+
+  // 2. 有権者プールの残数（数字＋図形＋政党色）を更新
+  renderPyramidPanel();
+
+  // 3. 自分の手札カード（＋期待損益）を更新
+  renderPermanentHandPanel();
+}
+
+/**
+ * 有権者1人を表す人型SVGアイコンを生成
+ */
+function createVoterTokenSvg(isFilled, tierClass) {
+  return `
+    <span class="voter-figure ${isFilled ? `filled ${tierClass}` : "depleted"}" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18">
+        <circle cx="12" cy="7" r="4.2" />
+        <path d="M4.5 20.5c0-4.2 3.3-7.2 7.5-7.2s7.5 3 7.5 7.2" />
+      </svg>
+    </span>
+  `;
+}
+
+function renderPyramidPanel() {
+  const container = document.getElementById("pyramid-rows-container");
+  if (!container || !gameState) return;
+  container.innerHTML = "";
+
+  const totalPool = AGE_GROUPS.reduce((s, g) => s + (gameState.pools[g.key] || 0), 0);
+  const totalCountEl = document.getElementById("pool-total-count");
+  if (totalCountEl) totalCountEl.textContent = totalPool;
+
+  // 図形ピラミッドの横幅基準（最大表示幅を16人基準にしてピラミッド形状を美しく見せる）
+  const maxScale = Math.max(
+    12,
+    ...PYRAMID_DISPLAY_ORDER.map((k) =>
+      Math.max(gameState.pools[k] || 0, (gameState.initialPools && gameState.initialPools[k]) || 7)
+    )
+  );
+
+  const tierColors = {
+    "60-": "tier-60",
+    "50-60": "tier-50",
+    "40-50": "tier-40",
+    "30-40": "tier-30",
+    "-30": "tier-20",
+  };
+
+  const focusedPlayer = getFocusedPlayer();
+
+  PYRAMID_DISPLAY_ORDER.forEach((ageKey) => {
+    const ageInfo = AGE_GROUPS.find((a) => a.key === ageKey);
+    const poolCount = gameState.pools[ageKey] || 0;
+    const initCount = (gameState.initialPools && gameState.initialPools[ageKey]) || 7;
+    const slotCount = Math.max(poolCount, initCount);
+    const tierClass = tierColors[ageKey] || "tier-40";
+
+    // 中央から左右に広がるピラミッドブロック図形の幅（%）
+    const barWidthPct = poolCount === 0 ? 0 : Math.min(100, Math.max(8, (poolCount / maxScale) * 100));
+
+    // 人型図形トークン（残っている有権者は発光アイコン、獲得済みの枠は点線シルエット）
+    let tokensHtml = "";
+    for (let i = 0; i < slotCount; i++) {
+      const isFilled = i < poolCount;
+      tokensHtml += createVoterTokenSvg(isFilled, tierClass);
+    }
+
+    // 世代別の政党色（単独最多プレイヤー）と各プレイヤーの支持者数を計算
+    const domId = getDominantPlayerIdForAge(ageKey);
+    const supCounts = gameState.players.map((p) => ({
+      id: p.id,
+      code: p.code,
+      name: p.name,
+      count: p.supporters[ageKey] || 0,
+    }));
+    const maxSupInAge = Math.max(...supCounts.map((s) => s.count));
+
+    let domRowClass = "";
+    let partyBannerHtml = "";
+    if (domId !== null) {
+      const domPlayer = gameState.players.find((p) => p.id === domId);
+      domRowClass = `dom-row-p${domId}`;
+      partyBannerHtml = `
+        <div class="party-color-banner p${domId}-party-banner">
+          <span>★ 政党色: <strong>${domPlayer.code} ${domPlayer.name.split("（")[0]}</strong></span>
+          <small>取り合い最優先</small>
+        </div>
+      `;
+    } else if (maxSupInAge > 0) {
+      partyBannerHtml = `
+        <div class="party-color-banner tied-party-banner">
+          <span> 政党色なし（トップ同数 ${maxSupInAge}人）</span>
+          <small>支持者順</small>
+        </div>
+      `;
+    } else {
+      partyBannerHtml = `
+        <div class="party-color-banner none-party-banner">
+          <span>⚪ 政党色なし（未獲得 0人）</span>
+          <small>支持者順</small>
+        </div>
+      `;
+    }
+
+    const comparePillsHtml = supCounts
+      .map((s) => {
+        const isDom = domId === s.id;
+        return `<span class="party-sup-pill ${isDom ? `is-dom-pill p${s.id}-pill` : ""}">${s.code} <b>${s.count}</b>${isDom ? "★" : ""}</span>`;
+      })
+      .join("");
+
+    let myDomHintHtml = "";
+    if (focusedPlayer) {
+      const myCount = focusedPlayer.supporters[ageKey] || 0;
+      const otherMax = Math.max(
+        ...supCounts.filter((s) => s.id !== focusedPlayer.id).map((s) => s.count)
+      );
+      if (domId === focusedPlayer.id) {
+        myDomHintHtml = `<div class="party-dom-hint" style="color:#fde047;"> あなたが★政党色保持（2位と+${myCount - otherMax}人差）</div>`;
+      } else {
+        const need = otherMax - myCount + 1;
+        myDomHintHtml = `<div class="party-dom-hint"> あと <b style="color:#fde047;">+${need}人</b> であなたが★単独最多！</div>`;
+      }
+    }
+
+    const rowEl = document.createElement("div");
+    rowEl.className = `pyramid-visual-row ${domRowClass} ${poolCount === 0 ? "row-empty" : ""}`;
+    rowEl.innerHTML = `
+      <div class="pyramid-age-col">
+        <span class="age-badge ${tierClass}">${ageInfo.short}</span>
+      </div>
+
+      <div class="pyramid-shape-col">
+        <div class="voter-tokens-row">
+          ${tokensHtml}
+        </div>
+      </div>
+
+      <div class="pyramid-party-col">
+        <div class="party-sup-compare">
+          ${comparePillsHtml}
+        </div>
+      </div>
+
+      <div class="pyramid-number-col">
+        ${
+          poolCount > 0
+            ? `<span class="pool-num-val">${poolCount}</span><span class="pool-num-unit">人</span>`
+            : `<span class="pool-empty-badge">枯渇 (0人)</span>`
+        }
+      </div>
+    `;
+    container.appendChild(rowEl);
+  });
+}
+
+// ==================== フェーズ進行ロジック ====================
+
+function startTurnPhase1() {
+  gameState.phase = 1;
+  sound.click();
+
+  // フェーズ1：政策カードドロー（生存プレイヤーに1枚ずつ配布）
+  getAlivePlayers().forEach((p) => {
+    if (gameState.policyDeck.length === 0 && gameState.policyDiscard.length > 0) {
+      gameState.policyDeck = shuffleArray(gameState.policyDiscard);
+      gameState.policyDiscard = [];
+    }
+    if (gameState.policyDeck.length > 0) {
+      const card = gameState.policyDeck.pop();
+      p.hand.push(card);
+    }
+  });
+
+  renderAll();
+
+  // 第1ターンは維持費支払い（フェーズ2）がないため、ドロー後すぐにフェーズ3（同時政策選択）へ進む
+  if (gameState.turn === 1) {
+    const bannerEl = document.getElementById("upkeep-summary-banner");
+    if (bannerEl) {
+      bannerEl.innerHTML = "";
+      bannerEl.classList.add("hidden");
+    }
+    startPhase3CardSelection();
+    return;
+  }
+
+  // 第2ターン以降はフェーズ2（維持費支払い）を実行してからフェーズ3へ進む
+  renderPhase1And2Dock();
+}
+
+function renderPhase1And2Dock() {
+  const titleEl = document.getElementById("action-phase-title");
+  const descEl = document.getElementById("action-phase-desc");
+  const bodyEl = document.getElementById("action-dock-body");
+  const bannerEl = document.getElementById("upkeep-summary-banner");
+
+  // フェーズ2：維持費支払いを即座に実行
+  gameState.phase = 2;
+
+  const upkeepReports = [];
+  getAlivePlayers().forEach((p) => {
+    const upkeep = getPlayerUpkeep(p);
+    const subsidy = getPlayerSubsidy(p);
+    const before = p.budget;
+    p.budget += subsidy - upkeep;
+
+    if (p.budget <= 0) {
+      p.bankrupt = true;
+      p.bankruptTurn = gameState.turn;
+      sound.alert();
+      upkeepReports.push({ player: p, before, upkeep, subsidy, after: p.budget, bankrupt: true });
+    } else {
+      upkeepReports.push({ player: p, before, upkeep, subsidy, after: p.budget, bankrupt: false });
+    }
+  });
+
+  renderAll();
+
+  if (getAlivePlayers().length <= 1) {
+    finishGame(getBankruptcyEndReason("維持費の支払い"));
+    return;
+  }
+
+  const focused = getFocusedPlayer();
+  const myReport = upkeepReports.find((r) => focused && r.player.id === focused.id) || upkeepReports[0];
+
+  if (bannerEl && myReport) {
+    const allUpkeepStr = upkeepReports
+      .map((r) => {
+        const signStr =
+          r.upkeep > 0
+            ? `-${r.upkeep}万`
+            : r.upkeep < 0
+            ? `+${Math.abs(r.upkeep)}万`
+            : `±0万`;
+        const subStr = r.subsidy > 0 ? `交付金+${fmtMan(r.subsidy)}万 ` : "";
+        return `<span style="margin-right:10px;"><b>${r.player.code} ${r.player.name.split("（")[0]}</b>: ${subStr}維持費${signStr}（残<b>${fmtMan(r.after)}万</b>${r.bankrupt ? "・破産" : ""}）</span>`;
+      })
+      .join("");
+    bannerEl.innerHTML = `政党交付金・維持費の精算　${allUpkeepStr}`;
+    bannerEl.classList.remove("hidden");
+  }
+
+  const anyBankrupt = upkeepReports.some((r) => r.bankrupt);
+
+  if (!anyBankrupt) {
+    startPhase3CardSelection();
+    return;
+  }
+
+  titleEl.textContent = `維持費で破産が発生`;
+  descEl.textContent = "";
+
+  const bankruptNames = upkeepReports
+    .filter((r) => r.bankrupt)
+    .map((r) => `${r.player.code} ${r.player.name}`)
+    .join("、");
+
+  bodyEl.innerHTML = `
+    <div class="phase-report-container">
+      <div class="alloc-item conflict"> <strong>${bankruptNames}</strong> が維持費を支払えず破産・脱落しました！</div>
+      <div style="text-align:center; margin-top:6px;">
+        <button id="btn-go-phase3" class="btn-primary btn-large">
+           政策カード選択へ進む
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("btn-go-phase3").addEventListener("click", () => {
+    startPhase3CardSelection();
+  });
+}
+
+// ==================== フェーズ3：同時カード使用 ====================
+
+function canPlayerMulligan(player) {
+  return Boolean(
+    gameState &&
+      gameState.drawImprovementEnabled &&
+      !gameState.isTutorial &&
+      gameState.turn === 1 &&
+      gameState.phase === 3 &&
+      player &&
+      player.type === "human" &&
+      !player.mulliganUsed &&
+      player.hand.length > 0
+  );
+}
+
+function isMultiHumanGame() {
+  return Boolean(gameState && gameState.players.filter((p) => !p.bankrupt && p.type === "human").length >= 2);
+}
+
+function openBlindHandoffModal(player, onReady) {
+  const modal = document.getElementById("modal-blind");
+  const titleEl = document.getElementById("blind-title");
+  const msgEl = document.getElementById("blind-message");
+  const btnEl = document.getElementById("btn-blind-ready");
+  if (!modal) {
+    onReady();
+    return;
+  }
+  if (titleEl) {
+    titleEl.textContent = "操作を交代してください";
+  }
+  if (msgEl) {
+    msgEl.innerHTML = `次は <span class="player-badge p${player.id}-bg">${player.code}</span> <strong>${player.name}</strong> の番です。<br/>操作を交代してください（他のプレイヤーは画面を見ないようにしてください）。`;
+  }
+  if (btnEl) {
+    btnEl.textContent = `${player.code} の手札を表示する`;
+    btnEl.onclick = () => {
+      sound.click();
+      modal.classList.add("hidden");
+      onReady();
+    };
+  }
+  modal.classList.remove("hidden");
+}
+
+function startPhase3CardSelection() {
+  gameState.phase = 3;
+  sound.click();
+
+  gameState.players.forEach((p) => {
+    p.selectedCard = null;
+    p.scandalTargetId = null;
+    p.passExchangeDetail = null;
+  });
+
+  gameState.selectingPlayerIndex = 0;
+  renderAll();
+  proceedNextPlayerSelection();
+}
+
+function proceedNextPlayerSelection() {
+  while (gameState.selectingPlayerIndex < gameState.players.length) {
+    const p = gameState.players[gameState.selectingPlayerIndex];
+    if (p.bankrupt) {
+      gameState.selectingPlayerIndex++;
+      continue;
+    }
+
+    if (p.type !== "human") {
+      // 案A：第1ターン開始時のCPUマリガン（引き直し）
+      executeCpuTurn1Mulligan(p);
+
+      const decision = decideCpuMove(p);
+      p.selectedCard = decision.card;
+      p.scandalTargetId = decision.targetId;
+      if (!decision.card.isPass) {
+        const handIdx = p.hand.findIndex((c) => c.uid === decision.card.uid);
+        if (handIdx !== -1) {
+          p.hand.splice(handIdx, 1);
+        }
+        gameState.policyDiscard.push(decision.card);
+      } else {
+        // 案C：CPUがパスを選択した際の手札入れ替えボーナス
+        executeCpuPassLooting(p);
+      }
+      gameState.selectingPlayerIndex++;
+      continue;
+    }
+
+    if (isMultiHumanGame() && gameState.lastActiveHumanId && gameState.lastActiveHumanId !== p.id) {
+      gameState.handBlindActive = true;
+      renderAll();
+      openBlindHandoffModal(p, () => {
+        gameState.handBlindActive = false;
+        gameState.lastActiveHumanId = p.id;
+        renderHumanHandSelection(p);
+      });
+      return;
+    }
+
+    gameState.handBlindActive = false;
+    gameState.lastActiveHumanId = p.id;
+    renderHumanHandSelection(p);
+    return;
+  }
+
+  gameState.handBlindActive = false;
+  executePhase4Resolution();
+}
+
+let showExpectedProfit = true;
+
+function updateExpectedProfitToggleUI() {
+  const navBtn = document.getElementById("btn-toggle-profit");
+  if (navBtn) {
+    navBtn.textContent = showExpectedProfit ? " 期待利得: ON" : " 期待利得: OFF";
+    navBtn.style.borderColor = showExpectedProfit ? "#22c55e" : "var(--border-color)";
+    navBtn.style.color = showExpectedProfit ? "#bbf7d0" : "var(--text-muted)";
+  }
+  const chk = document.getElementById("chk-show-expected-profit");
+  if (chk) {
+    chk.checked = showExpectedProfit;
+  }
+}
+
+function renderHumanHandSelection(player) {
+  const titleEl = document.getElementById("action-phase-title");
+  const descEl = document.getElementById("action-phase-desc");
+  const bodyEl = document.getElementById("action-dock-body");
+  const quickBtnWrap = document.getElementById("quick-phase-btn-wrap");
+
+  titleEl.innerHTML = `使うカードを選択`;
+  descEl.textContent = "";
+  bodyEl.innerHTML = "";
+  if (quickBtnWrap) {
+    if (canPlayerMulligan(player)) {
+      quickBtnWrap.innerHTML = `<button type="button" id="btn-quick-mulligan" class="btn-mulligan">手札を引き直す（1回のみ）</button>`;
+      document.getElementById("btn-quick-mulligan").onclick = () => {
+        sound.click();
+        openCardExchangeModal(player, "mulligan");
+      };
+    } else {
+      quickBtnWrap.innerHTML = "";
+    }
+  }
+
+  renderAll();
+}
+
+/**
+ * 各政策カードの「現在の有権者プール残数を踏まえた期待獲得数＆実質スコア損益」を計算
+ */
+function evaluateCardExpectedProfit(player, card) {
+  const isFinalTurn = Boolean(gameState.endCardDrawn);
+  // 終了カード未出現時は平均的な残り維持費支払い回数（3回）を基準に試算
+  const estUpkeepTurns = isFinalTurn ? 0 : 3;
+
+  let expectedSupGain = 0;
+  let newDomCount = 0;
+  AGE_GROUPS.forEach((g) => {
+    const req = card.gains[g.key] || 0;
+    if (req > 0) {
+      const avail = gameState.pools[g.key] || 0;
+      const gain = Math.min(req, avail);
+      expectedSupGain += gain;
+
+      const curDom = getDominantPlayerIdForAge(g.key);
+      const myAfter = (player.supporters[g.key] || 0) + gain;
+      const otherMax = Math.max(
+        ...gameState.players.filter((p) => p.id !== player.id).map((p) => p.supporters[g.key] || 0)
+      );
+      if (curDom !== player.id && myAfter > otherMax) {
+        newDomCount++;
+      }
+    }
+  });
+
+  if (card.isPass) {
+    return {
+      boxClass: "eval-neutral",
+      html: gameState.drawImprovementEnabled
+        ? `期待 ±0（手札を最大2枚入れ替え可）`
+        : `期待 ±0`,
+    };
+  }
+
+  if (card.isScandal) {
+    return {
+      boxClass: "eval-neutral",
+      html: `期待 +${(3 - card.cost / 20).toFixed(1)}（相手-3）`,
+    };
+  }
+
+  const immediateMoneyImpact = -card.cost / 20; // コスト60万なら -3.0人分、国債-60万なら +3.0人分
+  const immediateNet = expectedSupGain + immediateMoneyImpact;
+  const upkeepPerTurnEquiv = -card.upkeep / 20;
+  // 政党交付金：獲得支持者1人につき毎ターン+1万円（=0.05人相当）
+  const subsidyPerTurnEquiv = (expectedSupGain * PARTY_SUBSIDY_PER_SUPPORTER) / 20;
+  const estTotalNet = immediateNet + (upkeepPerTurnEquiv + subsidyPerTurnEquiv) * estUpkeepTurns;
+
+  const poolShortage = expectedSupGain < card.maxSupport;
+  const poolNote = poolShortage
+    ? `<span style="color:#fca5a5;">(プール残により最大+${expectedSupGain}人/本来${card.maxSupport}人)</span>`
+    : card.maxSupport > 0
+    ? `(満額+${expectedSupGain}人見込${newDomCount > 0 ? `・★奪取${newDomCount}世代` : ""})`
+    : "";
+
+  if (isFinalTurn) {
+    const sign = immediateNet >= 0 ? "+" : "";
+    return {
+      boxClass: immediateNet >= 2 ? "eval-final-bonus" : immediateNet >= 0 ? "eval-positive" : "eval-negative",
+      html: `期待 ${sign}${immediateNet.toFixed(1)}（最終ターン）`,
+    };
+  }
+
+  const signEst = estTotalNet >= 0 ? "+" : "";
+  const signImm = immediateNet >= 0 ? "+" : "";
+  let boxClass = "eval-neutral";
+  let advice = "";
+
+  if (card.upkeep >= 35) {
+    boxClass = "eval-negative";
+    advice = " 序盤使用は維持費破産の危険大！終了カードが出るまで温存がおすすめ";
+  } else if (estTotalNet >= 2.0) {
+    boxClass = "eval-positive";
+    advice = " 高効率！支持拡大＆地盤固めの主力カード";
+  } else if (estTotalNet >= 0.5) {
+    boxClass = "eval-positive";
+    advice = " 黒字見込みの堅実な政策";
+  } else if (card.cost < 0) {
+    boxClass = "eval-neutral";
+    advice = " 終盤（終了カード出現後）に使うと維持費を踏み倒せて大得！";
+  } else if (card.upkeep < 0) {
+    boxClass = "eval-neutral";
+    advice = " 4ターン以上続く長期戦または維持費軽減に有効";
+  } else {
+    boxClass = "eval-negative";
+    advice = " プール枯渇または維持費負担により赤字注意";
+  }
+
+  return {
+    boxClass,
+    html: `期待 ${signEst}${estTotalNet.toFixed(1)}${poolShortage ? "（プール不足）" : ""}`,
+  };
+}
+
+function renderPermanentHandPanel() {
+  const headerEl = document.getElementById("permanent-hand-header");
+  const gridEl = document.getElementById("permanent-hand-grid");
+  if (!headerEl || !gridEl || !gameState) return;
+
+  const targetPlayer = getFocusedPlayer();
+  if (!targetPlayer) return;
+
+  const isInteractive =
+    !gameState.handBlindActive &&
+    gameState.phase === 3 &&
+    gameState.selectingPlayerIndex < gameState.players.length &&
+    gameState.players[gameState.selectingPlayerIndex] &&
+    gameState.players[gameState.selectingPlayerIndex].id === targetPlayer.id &&
+    targetPlayer.type === "human";
+
+  if (gameState.handBlindActive || (isMultiHumanGame() && !isInteractive)) {
+    headerEl.innerHTML = `手札（非表示）`;
+    gridEl.innerHTML = `<div style="color:var(--text-muted); padding:10px; font-size:0.84rem;">操作交代時および結果確認中は手札を隠しています</div>`;
+    return;
+  }
+
+  const currentUpkeep = getPlayerUpkeep(targetPlayer);
+  const allChoices = isInteractive ? [...targetPlayer.hand, PASS_POLICY] : [...targetPlayer.hand];
+  const recommendedCardId = getTutorialRecommendedCardId();
+
+  headerEl.innerHTML = `手札 ${targetPlayer.hand.length}枚`;
+
+  const cardsHtml = allChoices
+    .map((card, idx) => {
+      const afterBudget = targetPlayer.budget - card.cost;
+      const nextUpkeep = currentUpkeep + card.upkeep;
+      const willBankruptNow = afterBudget <= 0;
+      const willBankruptNextTurn = !willBankruptNow && afterBudget - nextUpkeep <= 0;
+      const isTutorialRec = isInteractive && recommendedCardId && card.id === recommendedCardId;
+
+      const costText =
+        card.cost > 0
+          ? `<strong class="cost-plus">-${card.cost}万</strong>`
+          : card.cost < 0
+          ? `<strong class="cost-gain">+${Math.abs(card.cost)}万</strong>`
+          : `<strong>0</strong>`;
+
+      const upkeepText =
+        card.upkeep > 0
+          ? `<strong class="cost-plus">+${card.upkeep}万/T</strong>`
+          : card.upkeep < 0
+          ? `<strong class="cost-gain">${card.upkeep}万/T</strong>`
+          : `<strong>0万/T</strong>`;
+
+      // 獲得できる世代のみをシンプルで分かりやすいバッジとして表示（プール残数と政党色も併記）
+      const gainBadges = AGE_GROUPS.filter((g) => (card.gains[g.key] || 0) > 0)
+        .map((g) => {
+          const gain = card.gains[g.key];
+          const poolAvail = gameState.pools[g.key] || 0;
+          const domId = getDominantPlayerIdForAge(g.key);
+          const domMark = domId === targetPlayer.id ? "★" : "";
+          const warnEmpty = poolAvail === 0 ? ` <small style="color:#f87171;">(残0)</small>` : poolAvail < gain ? ` <small style="color:#fde047;">(残${poolAvail})</small>` : "";
+          return `<span class="card-gain-pill">${g.short}${domMark} <b>+${gain}</b>${warnEmpty}</span>`;
+        })
+        .join("");
+
+      let effectBodyHtml = "";
+      if (gainBadges) {
+        effectBodyHtml = `<div class="card-gain-list">${gainBadges}</div>`;
+      } else if (card.isScandal) {
+        effectBodyHtml = `<div class="card-special-effect">相手の支持者 -3人</div>`;
+      } else if (card.isPass) {
+        effectBodyHtml = `<div class="card-special-effect">このターンを見送る</div>`;
+      } else if (card.cost < 0) {
+        effectBodyHtml = `<div class="card-special-effect">予算 +${Math.abs(card.cost)}万円</div>`;
+      } else if (card.upkeep < 0) {
+        effectBodyHtml = `<div class="card-special-effect">維持費 -${Math.abs(card.upkeep)}万/T 軽減</div>`;
+      }
+
+      let evalBoxHtml = "";
+      if (showExpectedProfit) {
+        const evalInfo = evaluateCardExpectedProfit(targetPlayer, card);
+        evalBoxHtml = `
+          <div class="card-eval-box ${evalInfo.boxClass}">
+            ${evalInfo.html}
+          </div>
+        `;
+      }
+
+      let warnHtml = "";
+      if (willBankruptNow) {
+        warnHtml = `<div class="card-footer-note"><span class="bankrupt-warn-tag">予算不足（即破産）</span></div>`;
+      } else if (willBankruptNextTurn) {
+        warnHtml = `<div class="card-footer-note"><span class="bankrupt-warn-tag">次ターン破産の恐れ</span></div>`;
+      }
+
+      return `
+        <div class="policy-card ${card.isPass ? "pass-card" : ""} ${willBankruptNow ? "danger-card" : ""} ${isTutorialRec ? "tutorial-recommended-card" : ""} ${isInteractive ? "interactive-card" : "readonly-card"}" data-card-index="${idx}">
+          <div>
+            ${isTutorialRec ? `<div class="tutorial-rec-ribbon">推奨</div>` : ""}
+            <div class="card-name">${card.name}</div>
+            <div class="card-policy-desc">${card.desc}</div>
+            ${effectBodyHtml}
+            ${evalBoxHtml}
+          </div>
+
+          <div>
+            <div class="card-costs-row">
+              <div class="cost-item">
+                <span>費用</span>
+                ${costText}
+              </div>
+              <div class="cost-item">
+                <span>維持費</span>
+                ${upkeepText}
+              </div>
+            </div>
+            ${warnHtml}
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+
+  gridEl.innerHTML = cardsHtml || `<div style="color:var(--text-muted); padding:10px;">手札はありません</div>`;
+
+  if (isInteractive) {
+    gridEl.querySelectorAll(".policy-card").forEach((el) => {
+      el.addEventListener("click", () => {
+        const idx = Number(el.dataset.cardIndex);
+        const chosen = allChoices[idx];
+
+        if (chosen.isScandal) {
+          openScandalTargetModal(targetPlayer, chosen);
+        } else if (chosen.isPass && gameState.drawImprovementEnabled && targetPlayer.hand.length > 0) {
+          sound.click();
+          openCardExchangeModal(targetPlayer, "pass_loot");
+        } else {
+          commitPlayerCardSelection(targetPlayer, chosen, null);
+        }
+      });
+    });
+  }
+}
+
+/**
+ * 案A（初期手札マリガン）＆ 案C（パス時手札最大2枚入れ替え）共通モーダル
+ * @param {Object} player
+ * @param {"mulligan" | "pass_loot"} mode
+ */
+function openCardExchangeModal(player, mode) {
+  const modal = document.getElementById("modal-card-exchange");
+  const titleEl = document.getElementById("exchange-modal-title");
+  const descEl = document.getElementById("exchange-modal-desc");
+  const gridEl = document.getElementById("exchange-cards-grid");
+  const confirmBtn = document.getElementById("btn-exchange-confirm");
+  const cancelBtn = document.getElementById("btn-exchange-cancel");
+  const closeBtn = document.getElementById("btn-exchange-close");
+
+  if (!modal || !gridEl) return;
+
+  const isMulligan = mode === "mulligan";
+  const maxSelect = isMulligan ? player.hand.length : Math.min(2, player.hand.length);
+  const selectedUids = new Set();
+
+  if (isMulligan) {
+    titleEl.innerHTML = ` 【案A】初期手札の引き直し（マリガン：1回限定）`;
+    descEl.innerHTML = `山札に戻して引き直したいカードをクリックして選択してください（<b>1枚〜${maxSelect}枚まで自由</b>に選択可能）。<br/>選んだ枚数と同じだけ山札から新しいカードを引き直します。`;
+  } else {
+    titleEl.innerHTML = ` 【案C】政策見送り（パス）＆ 手札入れ替えボーナス`;
+    descEl.innerHTML = `「政策見送り（パス）」を選択しました！特典として、手札の不要なカードを <b>最大2枚まで</b> 捨て札にして、同じ枚数を山札から新しく引き直せます（<b>0枚のまま入れ替えずにパス</b>も可能です）。`;
+  }
+
+  const updateModalUI = () => {
+    const count = selectedUids.size;
+    if (isMulligan) {
+      confirmBtn.disabled = count === 0;
+      confirmBtn.style.opacity = count === 0 ? "0.5" : "1";
+      confirmBtn.innerHTML =
+        count > 0
+          ? ` 選択した ${count} 枚を山札に戻して引き直す`
+          : ` 引き直すカードを選択してください`;
+    } else {
+      confirmBtn.disabled = false;
+      confirmBtn.style.opacity = "1";
+      confirmBtn.innerHTML =
+        count > 0
+          ? ` 選択した ${count} 枚を入れ替えてパス確定`
+          : ` 手札を入れ替えずにそのままパス確定（0枚交換）`;
+    }
+
+    gridEl.innerHTML = player.hand
+      .map((card) => {
+        const isSel = selectedUids.has(card.uid);
+        const gainBadges = AGE_GROUPS.filter((g) => (card.gains[g.key] || 0) > 0)
+          .map((g) => `<span class="card-gain-pill"> ${g.short} <b>+${card.gains[g.key]}人</b></span>`)
+          .join("");
+
+        let effectHtml = "";
+        if (gainBadges) {
+          effectHtml = `<div class="card-gain-list">${gainBadges}</div>`;
+        } else if (card.isScandal) {
+          effectHtml = `<div class="card-special-effect"> 相手1人の支持者を -3人</div>`;
+        } else if (card.cost < 0) {
+          effectHtml = `<div class="card-special-effect"> 予算 +${Math.abs(card.cost)}万円 調達</div>`;
+        } else if (card.upkeep < 0) {
+          effectHtml = `<div class="card-special-effect"> 維持費 ${Math.abs(card.upkeep)}万円軽減</div>`;
+        }
+
+        let evalHtml = "";
+        if (showExpectedProfit) {
+          const ev = evaluateCardExpectedProfit(player, card);
+          evalHtml = `<div class="card-eval-box ${ev.boxClass}">${ev.html}</div>`;
+        }
+
+        return `
+          <div class="policy-card exchange-card-item ${isSel ? "selected-for-exchange" : ""}" data-uid="${card.uid}">
+            <div>
+              <div class="exchange-check-badge">
+                ${isSel ? "  交換する（選択中）" : " クリックで交換対象に選択"}
+              </div>
+              <div class="card-name">${card.name}</div>
+              <div class="card-policy-desc">${card.desc}</div>
+              ${effectHtml}
+              ${evalHtml}
+            </div>
+            <div class="card-costs-row" style="margin-top:8px;">
+              <div class="cost-item">
+                <span>発動コスト</span>
+                <strong>${card.cost > 0 ? `-${card.cost}万` : card.cost < 0 ? `+${Math.abs(card.cost)}万` : "0万"}</strong>
+              </div>
+              <div class="cost-item">
+                <span>維持費</span>
+                <strong>${card.upkeep > 0 ? `+${card.upkeep}万/T` : `${card.upkeep}万/T`}</strong>
+              </div>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    gridEl.querySelectorAll(".exchange-card-item").forEach((el) => {
+      el.addEventListener("click", () => {
+        const uid = el.dataset.uid;
+        if (selectedUids.has(uid)) {
+          sound.click();
+          selectedUids.delete(uid);
+          updateModalUI();
+        } else {
+          if (!isMulligan && selectedUids.size >= maxSelect) {
+            sound.alert();
+            return;
+          }
+          sound.click();
+          selectedUids.add(uid);
+          updateModalUI();
+        }
+      });
+    });
+  };
+
+  updateModalUI();
+
+  const closeModal = () => {
+    sound.click();
+    modal.classList.add("hidden");
+  };
+
+  cancelBtn.onclick = closeModal;
+  closeBtn.onclick = closeModal;
+
+  confirmBtn.onclick = () => {
+    const count = selectedUids.size;
+    if (isMulligan) {
+      if (count === 0) return;
+      sound.cardPlay();
+      const returnedCards = [];
+      selectedUids.forEach((uid) => {
+        const idx = player.hand.findIndex((c) => c.uid === uid);
+        if (idx !== -1) {
+          returnedCards.push(player.hand.splice(idx, 1)[0]);
+        }
+      });
+
+      const oldNames = returnedCards.map((c) => c.name).join("・");
+      gameState.policyDeck.push(...returnedCards);
+      gameState.policyDeck = shuffleArray(gameState.policyDeck);
+
+      const newCards = [];
+      for (let i = 0; i < returnedCards.length; i++) {
+        const drawn = drawOnePolicyCard();
+        if (drawn) {
+          player.hand.push(drawn);
+          newCards.push(drawn);
+        }
+      }
+      const newNames = newCards.map((c) => c.name).join("・");
+      player.mulliganUsed = true;
+      player.mulliganDetail = `${returnedCards.length}枚引き直し（${oldNames} → ${newNames}）`;
+
+      addLog(
+        ` 【案A：マリガン】${player.code} ${player.name} が初期手札 ${returnedCards.length}枚（${oldNames}）を山札に戻し、新しく「${newNames}」を引きました！`,
+        "important"
+      );
+
+      modal.classList.add("hidden");
+      const bannerEl = document.getElementById("upkeep-summary-banner");
+      if (bannerEl) {
+        bannerEl.innerHTML = ` <strong>【マリガン完了】</strong>「${oldNames}」を山札に戻し、新しく <strong>「${newNames}」</strong> を引きました！`;
+        bannerEl.classList.remove("hidden");
+      }
+      renderHumanHandSelection(player);
+    } else {
+      // 案C：パス時の手札入れ替え確定
+      modal.classList.add("hidden");
+      if (count > 0) {
+        const discardedCards = [];
+        selectedUids.forEach((uid) => {
+          const idx = player.hand.findIndex((c) => c.uid === uid);
+          if (idx !== -1) {
+            const removed = player.hand.splice(idx, 1)[0];
+            gameState.policyDiscard.push(removed);
+            discardedCards.push(removed);
+          }
+        });
+        const oldNames = discardedCards.map((c) => c.name).join("・");
+        const newCards = [];
+        for (let i = 0; i < discardedCards.length; i++) {
+          const drawn = drawOnePolicyCard();
+          if (drawn) {
+            player.hand.push(drawn);
+            newCards.push(drawn);
+          }
+        }
+        const newNames = newCards.map((c) => c.name).join("・");
+        player.passExchangeDetail = ` 手札${discardedCards.length}枚を入れ替え（捨て札：${oldNames} → 新規：${newNames}）`;
+        addLog(
+          ` 【案C：パス手札入れ替え】${player.code} ${player.name} がパスを選択し、不要手札 ${discardedCards.length}枚（${oldNames}）を捨てて「${newNames}」を引きました！`,
+          "important"
+        );
+      } else {
+        player.passExchangeDetail = "手札温存（入れ替え0枚）";
+      }
+      commitPlayerCardSelection(player, PASS_POLICY, null);
+    }
+  };
+
+  modal.classList.remove("hidden");
+}
+
+function openScandalTargetModal(player, card) {
+  const modal = document.getElementById("modal-scandal");
+  const listEl = document.getElementById("scandal-target-list");
+  listEl.innerHTML = "";
+
+  const opponents = getAlivePlayers().filter((p) => p.id !== player.id);
+  opponents.forEach((opp) => {
+    const sup = getPlayerTotalSupporters(opp);
+    const btn = document.createElement("button");
+    btn.className = "btn-primary";
+    btn.textContent = `${opp.code} ${opp.name} （支持者: ${sup}人）`;
+    btn.addEventListener("click", () => {
+      modal.classList.add("hidden");
+      commitPlayerCardSelection(player, card, opp.id);
+    });
+    listEl.appendChild(btn);
+  });
+
+  document.getElementById("btn-cancel-scandal").onclick = () => {
+    modal.classList.add("hidden");
+  };
+
+  modal.classList.remove("hidden");
+}
+
+function commitPlayerCardSelection(player, card, targetId) {
+  sound.cardPlay();
+  player.selectedCard = card;
+  player.scandalTargetId = targetId;
+
+  if (!card.isPass) {
+    const handIdx = player.hand.findIndex((c) => c.uid === card.uid);
+    if (handIdx !== -1) {
+      player.hand.splice(handIdx, 1);
+    }
+    gameState.policyDiscard.push(card);
+  }
+
+  gameState.selectingPlayerIndex++;
+  proceedNextPlayerSelection();
+}
+
+// ==================== フェーズ4：発動コスト支払い＆支持獲得（按分分配） ====================
+
+function executePhase4Resolution() {
+  gameState.phase = 4;
+  sound.reveal();
+
+  const bannerEl = document.getElementById("upkeep-summary-banner");
+  if (bannerEl) bannerEl.classList.add("hidden");
+
+  const titleEl = document.getElementById("action-phase-title");
+  const descEl = document.getElementById("action-phase-desc");
+  const bodyEl = document.getElementById("action-dock-body");
+
+  titleEl.textContent = `実行結果`;
+  descEl.textContent = "";
+
+  const cardLogs = [];
+  const activeMovers = getAlivePlayers();
+
+  // ステップ4-1：発動コストの支払い＆破産判定
+  activeMovers.forEach((p) => {
+    const card = p.selectedCard || PASS_POLICY;
+    const beforeBudget = p.budget;
+    p.budget -= card.cost;
+
+    if (p.budget <= 0) {
+      p.bankrupt = true;
+      p.bankruptTurn = gameState.turn;
+      sound.alert();
+      cardLogs.push({
+        player: p,
+        card,
+        beforeBudget,
+        afterBudget: p.budget,
+        gainedTotal: 0,
+        gainedByAge: {},
+        scandalDetail: null,
+        bankruptNow: true,
+      });
+    } else {
+      if (!card.isPass && !card.isScandal) {
+        p.activePolicies.push(card);
+      }
+      cardLogs.push({
+        player: p,
+        card,
+        beforeBudget,
+        afterBudget: p.budget,
+        gainedTotal: 0,
+        gainedByAge: {},
+        scandalDetail: null,
+        bankruptNow: false,
+      });
+    }
+  });
+
+  // ステップ4-2：世代別の支持者獲得（按分分配・政党色ルール）
+  const survivingMovers = getAlivePlayers();
+  const conflictDetailsHtmlList = [];
+
+  AGE_GROUPS.forEach((g) => {
+    const ageKey = g.key;
+    const poolBefore = gameState.pools[ageKey] || 0;
+
+    const entries = survivingMovers.map((p) => ({
+      id: p.id,
+      code: p.code,
+      name: p.name,
+      req: p.selectedCard ? p.selectedCard.gains[ageKey] || 0 : 0,
+      existingSup: p.supporters[ageKey] || 0,
+    }));
+
+    const activeEntries = entries.filter((e) => e.req > 0);
+    const totalReq = activeEntries.reduce((s, e) => s + e.req, 0);
+    if (totalReq === 0) return;
+
+    // プールが既に0人で獲得できなかった場合も各プレイヤーの内訳に0人（枯渇）を記録
+    if (poolBefore === 0) {
+      activeEntries.forEach((e) => {
+        const logItem = cardLogs.find((c) => c.player.id === e.id);
+        if (logItem) {
+          logItem.gainedByAge[ageKey] = { gained: 0, req: e.req, reason: "プール0人(枯渇)" };
+        }
+      });
+      conflictDetailsHtmlList.push(`
+        <div class="alloc-explain-box depleted-explain">
+          <div class="alloc-explain-title"> 【${g.label}】プール枯渇により獲得 0人</div>
+          <div class="alloc-explain-body">
+            ${activeEntries.map((e) => `${e.code}（要求${e.req}人）`).join("・")} が支持を求めましたが、この年代のプール残数が <b>0人</b> だったため獲得できませんでした。
+          </div>
+        </div>
+      `);
+      return;
+    }
+
+    const alloc = calculateProportionalAllocation(poolBefore, entries);
+
+    // 実際に支持者を加算し、プレイヤーごとの年代別獲得内訳を記録
+    alloc.results.forEach((res) => {
+      if (res.req > 0) {
+        const logItem = cardLogs.find((c) => c.player.id === res.id);
+        if (logItem) {
+          logItem.gainedByAge[ageKey] = {
+            gained: res.allocated,
+            req: res.req,
+            conflict: alloc.conflict,
+          };
+          logItem.gainedTotal += res.allocated;
+        }
+      }
+      if (res.allocated > 0) {
+        const pl = gameState.players.find((p) => p.id === res.id);
+        pl.supporters[ageKey] += res.allocated;
+      }
+    });
+    gameState.pools[ageKey] = alloc.remainedPool;
+
+    // 按分分配（またはプール不足）が発生した場合、なぜ・どのように分配されたかを詳細表示
+    if (alloc.conflict) {
+      const reqBreakdownStr = activeEntries
+        .map((e) => `${e.code} ${e.name} が <b>${e.req}人</b>`)
+        .join("、");
+
+      const existingSupStr = activeEntries
+        .map((e) => `${e.code}: <b>${e.existingSup}人</b>`)
+        .join(" ／ ");
+
+      const orderStr = alloc.order.map((o) => `${o.code}（支持者${o.existingSup}人）`).join(" → ");
+      const dominanceReasonHtml = `
+          <div>★ <strong>取り合いのルール：</strong> この年代の支持者が多い党から順に、要求分をプール残数から取っていきます。今回の順番：<b>${orderStr}</b>${
+            alloc.dominantPlayerId !== null ? "（先頭は政党色を持つ党）" : ""
+          }</div>
+        `;
+
+      const playerCalcRowsHtml = alloc.results
+        .filter((r) => r.req > 0)
+        .sort((a, b) => a.rank - b.rank)
+        .map(
+          (r) => `
+            <div class="alloc-calc-row">
+              <span class="player-badge p${r.id}-bg">${r.code}</span>
+              <strong>${r.name}</strong>：
+              要求 <b>${r.req}人</b>
+              → <span class="rounding-tag">${r.roundingRule}</span>
+              → <strong style="color:#fde047; font-size:0.98rem;">${r.allocated}人 獲得${r.allocated === 0 ? "できず" : "！"}</strong>
+            </div>
+          `
+        )
+        .join("");
+      conflictDetailsHtmlList.push(`
+        <div class="alloc-explain-box">
+          <div class="alloc-explain-title">
+             【${g.label}】で取り合い（競合）が発生しました！
+          </div>
+          <div class="alloc-explain-body">
+            <div> <strong>発生理由：</strong> プール残数 <b>${poolBefore}人</b> に対して、${reqBreakdownStr}（合計 <b>${alloc.totalReq}人</b>）の要求があり、プール残数が不足したため取り合いとなりました。</div>
+            ${dominanceReasonHtml}
+            <div class="alloc-calc-list">
+              ${playerCalcRowsHtml}
+            </div>
+            <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">
+              ※獲得合計: ${alloc.totalAllocated}人 ／ プールに残った人数: <b>${alloc.remainedPool}人</b>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+  });
+
+  // ステップ4-3：スキャンダル追求（POL-12）の効果処理（CPU・人間問わず詳細レポート表示）
+  survivingMovers.forEach((p) => {
+    if (p.selectedCard && p.selectedCard.isScandal && p.scandalTargetId) {
+      const target = gameState.players.find((pl) => pl.id === p.scandalTargetId);
+      if (target) {
+        const beforeSup = getPlayerTotalSupporters(target);
+        const { totalReturned, returnedByAge } = returnSupportersToPool(target, 3);
+        const afterSup = getPlayerTotalSupporters(target);
+        const ageBreakdown = AGE_GROUPS.filter((g) => returnedByAge[g.key] > 0)
+          .map((g) => `${g.short}世代から-${returnedByAge[g.key]}人`)
+          .join("、");
+        const logItem = cardLogs.find((c) => c.player.id === p.id);
+        if (logItem) {
+          logItem.scandalDetail = ` <strong>${target.code} ${target.name}</strong> の支持者を <b>${beforeSup}人 → ${afterSup}人（-${totalReturned}人：${ageBreakdown || "0人"}）</b> プールへ返却`;
+        }
+        conflictDetailsHtmlList.push(`
+          <div class="alloc-explain-box depleted-explain">
+            <div class="alloc-explain-title">
+               【スキャンダル追求】${p.code} ${p.name} が ${target.code} ${target.name} を追及しました！
+            </div>
+            <div class="alloc-explain-body">
+              <div> <strong>対象プレイヤー：</strong> <span class="player-badge p${target.id}-bg">${target.code}</span> <strong>${target.name}</strong></div>
+              <div> <strong>発生した効果：</strong> 保有支持者が <b>${beforeSup}人 → ${afterSup}人（-${totalReturned}人）</b> に減少し、内訳（<b>${ageBreakdown || "返却なし"}</b>）が有権者プールへ戻されました！</div>
+            </div>
+          </div>
+        `);
+        addLog(
+          ` 【スキャンダル追求】${p.code} ${p.name} が ${target.code} ${target.name} の支持者 ${totalReturned}人（${ageBreakdown || "0人"}）をプールへ戻させました！`,
+          "important"
+        );
+      }
+    }
+  });
+
+  renderAll();
+
+  if (getAlivePlayers().length <= 1) {
+    finishGame(getBankruptcyEndReason("政策カード発動コストの支払い"));
+    return;
+  }
+
+  // 各プレイヤーが「どの年代から何人支持者を得たか」を明示するカード表示
+  const openCardsHtml = cardLogs
+    .map((item) => {
+      const c = item.card;
+      const ageEntries = AGE_GROUPS.filter((g) => item.gainedByAge[g.key] !== undefined);
+
+      let detailHtml = "";
+      if (item.bankruptNow) {
+        detailHtml = `<div style="color:#f87171; font-weight:800;"> コスト支払い（-${c.cost}万円）により残金 ${fmtMan(item.afterBudget)}万円 となり破産・脱落！</div>`;
+      } else if (item.scandalDetail) {
+        detailHtml = `<div style="color:#fca5a5;">${item.scandalDetail}</div>`;
+      } else if (ageEntries.length > 0) {
+        const pills = ageEntries
+          .map((g) => {
+            const info = item.gainedByAge[g.key];
+            if (info.gained > 0) {
+              return `<span class="gained-age-pill">${g.short}: <b>+${info.gained}人</b>${info.conflict ? " <small>(按分)</small>" : ""}</span>`;
+            } else {
+              return `<span class="gained-age-pill zero-gain">${g.short}: 0人 <small>(要求${info.req})</small></span>`;
+            }
+          })
+          .join("");
+        detailHtml = `
+          <div class="gained-age-pills-wrap">${pills}</div>
+          <div style="margin-top:5px; font-weight:800; color:#fde047;">
+             合計 <b>+${item.gainedTotal}人</b> の支持者を獲得！
+            ${c.cost < 0 ? `<span style="margin-left:6px; color:#fde047;">／  予算 +${Math.abs(c.cost)}万円（残${fmtMan(item.afterBudget)}万）</span>` : `<span style="margin-left:6px; color:var(--text-muted); font-weight:400;">（予算 ${fmtMan(item.beforeBudget)}万→${fmtMan(item.afterBudget)}万）</span>`}
+          </div>
+        `;
+      } else if (c.cost < 0) {
+        detailHtml = `<div style="color:#fde047; font-weight:800;"> 予算 +${Math.abs(c.cost)}万円 を調達（予算 ${fmtMan(item.beforeBudget)}万 → ${fmtMan(item.afterBudget)}万円）</div>`;
+      } else if (c.upkeep < 0) {
+        detailHtml = `<div style="color:#fde047; font-weight:800;"> 維持費 -${Math.abs(c.upkeep)}万/T 軽減（予算 ${fmtMan(item.beforeBudget)}万 → ${fmtMan(item.afterBudget)}万円）</div>`;
+      } else {
+        const passNote = item.player.passExchangeDetail
+          ? ` ／ <span style="color:#7dd3fc; font-weight:700;">${item.player.passExchangeDetail}</span>`
+          : "";
+        detailHtml = `<div style="color:var(--text-muted);">政策見送り（パス：獲得 0人・予算 ${fmtMan(item.afterBudget)}万円${passNote}）</div>`;
+      }
+
+      return `
+        <div class="revealed-card-box p${item.player.id}-top">
+          <div style="font-size:0.82rem; color:var(--text-sub);"><span class="player-badge p${item.player.id}-bg">${item.player.code}</span> <strong>${item.player.name}</strong></div>
+          <div style="font-size:1.05rem; font-weight:900; color:var(--gold); margin:4px 0;">「${c.name}」</div>
+          <div style="font-size:0.85rem;">${detailHtml}</div>
+        </div>
+      `;
+    })
+    .join("");
+
+  const isFinalTurnNow =
+    (gameState.endCardDrawn && gameState.turn >= gameState.finalTurnNumber) ||
+    gameState.turnDeck.length === 0;
+
+  const nextBtnLabel = isFinalTurnNow
+    ? " 最終結果発表へ進む ▶"
+    : " ターンカードをめくる ▶";
+
+  const handlePhase4Next = () => {
+    if (isFinalTurnNow) {
+      finishGame(
+        `最終ターン（第 ${gameState.turn} ターン）の政策実行が完了したため、選挙戦終了となります！`
+      );
+    } else {
+      executePhase5TurnCard();
+    }
+  };
+
+  bodyEl.innerHTML = `
+    <div class="phase-report-container">
+      <div class="revealed-cards-row">${openCardsHtml}</div>
+      ${conflictDetailsHtmlList.length > 0 ? `<div class="conflict-explain-list">${conflictDetailsHtmlList.join("")}</div>` : ""}
+      <div style="text-align:center; margin-top:4px;">
+        <button id="btn-go-phase5" class="btn-primary btn-large">
+          ${nextBtnLabel}
+        </button>
+      </div>
+    </div>
+  `;
+
+  const quickWrap = document.getElementById("quick-phase-btn-wrap");
+  if (quickWrap) {
+    quickWrap.innerHTML = `<button id="btn-quick-phase5" class="btn-primary">${nextBtnLabel}</button>`;
+    document.getElementById("btn-quick-phase5").onclick = handlePhase4Next;
+  }
+
+  document.getElementById("btn-go-phase5").addEventListener("click", handlePhase4Next);
+}
+
+// ==================== フェーズ5：ターンカードめくり＆終了判定 ====================
+
+function executePhase5TurnCard() {
+  gameState.phase = 5;
+  sound.reveal();
+
+  const turnCard = gameState.turnDeck.pop();
+  gameState.drawnTurnCards.push(turnCard);
+
+  addLog(` ターンカード「${turnCard.name}」が引かれました！`, "important");
+
+  const titleEl = document.getElementById("action-phase-title");
+  const descEl = document.getElementById("action-phase-desc");
+
+  titleEl.textContent = ` フェーズ5：ターンカードめくり ＆ 終了判定`;
+  descEl.textContent = "山札からターンカードが1枚めくられ、イベント処理と終了判定を行います。";
+
+  let effectSummary = "";
+
+  if (turnCard.type === "END") {
+    gameState.endCardDrawn = true;
+    gameState.finalTurnNumber = gameState.turn + 1;
+    sound.alert();
+    effectSummary = ` <strong>終了カードが出ました！次の「第 ${gameState.finalTurnNumber} ターン」が最終ターンとなります！</strong>`;
+    addLog(effectSummary.replace(/<[^>]+>/g, ""), "important");
+    renderAll();
+    renderTurnCardBox(turnCard, effectSummary, () => {
+      checkEndOfTurnOrContinue();
+    });
+  } else if (turnCard.type === "ADD_AGE") {
+    const before = gameState.pools[turnCard.ageKey];
+    gameState.pools[turnCard.ageKey] += turnCard.amount;
+    const ageLabel = AGE_GROUPS.find((a) => a.key === turnCard.ageKey).label;
+    effectSummary = ` <strong>${ageLabel}</strong> の有権者プールが <b>${fmtMan(before)}人 → ${gameState.pools[turnCard.ageKey]}人（+${turnCard.amount}人）</b> に補充されました！`;
+    addLog(effectSummary.replace(/<[^>]+>/g, ""));
+    renderAll();
+    renderTurnCardBox(turnCard, effectSummary, () => {
+      checkEndOfTurnOrContinue();
+    });
+  } else if (turnCard.type === "ADD_ALL") {
+    AGE_GROUPS.forEach((g) => {
+      gameState.pools[g.key] += turnCard.amount;
+    });
+    effectSummary = ` <strong>全5世代の有権者プールにそれぞれ +3人（計15人）</strong> が追加されました！`;
+    addLog(effectSummary.replace(/<[^>]+>/g, ""));
+    renderAll();
+    renderTurnCardBox(turnCard, effectSummary, () => {
+      checkEndOfTurnOrContinue();
+    });
+  } else if (turnCard.type === "RULING_BASH") {
+    handleRulingBashEvent(turnCard);
+  } else if (turnCard.type === "JANKEN") {
+    renderAll();
+    renderTurnCardBox(turnCard, "生存プレイヤー全員で「じゃんけん勝負（1人負け50万円支払い）」を行います！", () => {
+      openJankenModal(() => {
+        checkEndOfTurnOrContinue();
+      });
+    }, "✊✌✋ じゃんけん勝負を開始する ▶");
+  }
+}
+
+function renderTurnCardBox(turnCard, effectHtml, onNext, btnLabel = null) {
+  const bodyEl = document.getElementById("action-dock-body");
+  const isFinalNow =
+    (gameState.endCardDrawn && gameState.turn >= gameState.finalTurnNumber) ||
+    gameState.turnDeck.length === 0;
+
+  const defaultBtnText = isFinalNow
+    ? " 最終結果発表（残金換算・勝敗判定）へ進む ▶"
+    : `➡ 第 ${gameState.turn + 1} ターンへ進む ▶`;
+
+  const finalLabel = btnLabel || defaultBtnText;
+
+  bodyEl.innerHTML = `
+    <div class="turn-card-reveal-box">
+      <span class="turn-card-badge">ターンカード（残り山札: ${gameState.turnDeck.length}枚）</span>
+      <div class="turn-card-title">${turnCard.name}</div>
+      <p style="font-size:0.9rem; color:var(--text-sub); max-width:680px;">${turnCard.desc}</p>
+      <div class="turn-card-effect-detail">
+        ${effectHtml}
+      </div>
+      <button id="btn-turn-card-next" class="btn-primary btn-large" style="margin-top:6px;">
+        ${finalLabel}
+      </button>
+    </div>
+  `;
+
+  const quickWrap = document.getElementById("quick-phase-btn-wrap");
+  if (quickWrap) {
+    quickWrap.innerHTML = `<button id="btn-quick-next-turn" class="btn-primary">${finalLabel}</button>`;
+    document.getElementById("btn-quick-next-turn").onclick = () => onNext();
+  }
+
+  document.getElementById("btn-turn-card-next").addEventListener("click", () => {
+    onNext();
+  });
+}
+
+// ==================== 与党たたき処理 ====================
+
+function handleRulingBashEvent(turnCard) {
+  const alive = getAlivePlayers();
+  if (alive.length === 0) {
+    checkEndOfTurnOrContinue();
+    return;
+  }
+
+  let maxSup = -1;
+  alive.forEach((p) => {
+    const s = getPlayerTotalSupporters(p);
+    if (s > maxSup) maxSup = s;
+  });
+
+  // 誰も支持者を持っていない場合（全員0人）
+  if (maxSup <= 0) {
+    const noTargetHtml = `
+      <div class="bash-report-item">
+        <div> <strong>対象プレイヤー：なし</strong></div>
+        <div style="margin-top:4px; color:var(--text-sub);">現在支持者を持つプレイヤーがいない（全員0人）ため、効果は発生しませんでした。</div>
+      </div>
+    `;
+    addLog(" 【与党たたき】現在支持者を持つプレイヤーがいないため、影響はありませんでした。");
+    renderAll();
+    renderTurnCardBox(turnCard, noTargetHtml, () => {
+      checkEndOfTurnOrContinue();
+    });
+    return;
+  }
+
+  const topPlayers = alive.filter((p) => getPlayerTotalSupporters(p) === maxSup);
+  if (topPlayers.length > 1) {
+    const tieHtml = `
+      <div class="bash-report-item">
+        <div><strong>対象プレイヤー：なし</strong></div>
+        <div style="margin-top:4px; color:var(--text-sub);">支持者数が同率1位（${topPlayers.map((p) => p.code).join("・")}：${maxSup}人）のため、効果は発生しませんでした。</div>
+      </div>
+    `;
+    addLog(" 【与党たたき】支持者数が同率1位のため、効果は発生しませんでした。");
+    renderAll();
+    renderTurnCardBox(turnCard, tieHtml, () => {
+      checkEndOfTurnOrContinue();
+    });
+    return;
+  }
+  const targetNamesStr = topPlayers
+    .map((p) => `<span class="player-badge p${p.id}-bg">${p.code}</span> <strong>${p.name}</strong>（支持者 <b>${maxSup}人</b>・最多）`)
+    .join(" ／ ");
+
+  const preEffectHtml = `
+    <div class="bash-report-item">
+      <div> <strong>対象プレイヤー（支持者最多）：</strong> ${targetNamesStr}</div>
+      <div style="margin-top:4px;"> <strong>効果：</strong>「支持者を5人失う（プールへ戻す）」か「120万円支払って回避する」かを選択します。</div>
+    </div>
+  `;
+  renderTurnCardBox(turnCard, preEffectHtml, () => {}, "処理中...");
+
+  const effectReports = [];
+  processNextRulingBashTarget(topPlayers, 0, effectReports, () => {
+    renderAll();
+    const finalEffectHtml = `
+      <div style="margin-bottom:8px; font-weight:800; color:#fde047;">
+         対象プレイヤー（支持者最多）：${targetNamesStr}
+      </div>
+      <div class="bash-results-list">
+        ${effectReports.join("")}
+      </div>
+    `;
+    renderTurnCardBox(turnCard, finalEffectHtml, () => {
+      checkEndOfTurnOrContinue();
+    });
+  });
+}
+
+function processNextRulingBashTarget(targets, idx, effectReports, onComplete) {
+  if (idx >= targets.length) {
+    onComplete();
+    return;
+  }
+
+  const target = targets[idx];
+  const totalSup = getPlayerTotalSupporters(target);
+  const modal = document.getElementById("modal-ruling-bash");
+  const choiceGrid = document.getElementById("bash-choice-grid");
+  const cpuResultBox = document.getElementById("ruling-bash-cpu-result");
+
+  if (target.type !== "human") {
+    // CPUが与党たたきの対象になった場合もモーダルを表示して、どのCPUにどんな効果が発生したか明確に知らせる
+    const beforeBudget = target.budget;
+    const canAffordSafely = target.budget - 120 > getPlayerUpkeep(target) + 40;
+    const choosePay = canAffordSafely && target.budget >= 240 && gameState.endCardDrawn;
+
+    let reportHtml = "";
+    if (choosePay) {
+      reportHtml = applyBashPay120(target);
+    } else {
+      reportHtml = applyBashLose5(target);
+    }
+    effectReports.push(reportHtml);
+    renderAll();
+
+    document.getElementById("ruling-bash-title").textContent = ` 与党たたき発動！ 対象：${target.code} ${target.name}（CPU）`;
+    document.getElementById("ruling-bash-desc").innerHTML =
+      `現在支持者数トップ（<b>${totalSup}人</b> ／ 当時予算 <b>${fmtMan(beforeBudget)}万円</b>）の <strong>${target.code} ${target.name}</strong> が「与党たたき」の対象となり、以下の効果が発生しました！`;
+
+    if (choiceGrid) choiceGrid.classList.add("hidden");
+    if (cpuResultBox) {
+      cpuResultBox.classList.remove("hidden");
+      cpuResultBox.innerHTML = `
+        <div style="text-align:left; font-size:0.95rem;">
+          ${reportHtml}
+        </div>
+        <div style="text-align:center; margin-top:6px;">
+          <button id="btn-bash-cpu-confirm" class="btn-primary btn-large">
+             効果を確認して次へ進む ▶
+          </button>
+        </div>
+      `;
+      document.getElementById("btn-bash-cpu-confirm").onclick = () => {
+        sound.click();
+        modal.classList.add("hidden");
+        processNextRulingBashTarget(targets, idx + 1, effectReports, onComplete);
+      };
+    }
+    modal.classList.remove("hidden");
+  } else {
+    // 人間プレイヤーの2択モーダルを表示
+    if (choiceGrid) choiceGrid.classList.remove("hidden");
+    if (cpuResultBox) cpuResultBox.classList.add("hidden");
+
+    document.getElementById("ruling-bash-title").textContent = ` 与党たたき発動！ 対象：${target.code} ${target.name}`;
+    document.getElementById("ruling-bash-desc").textContent =
+      `あなたが現在支持者数トップ（${totalSup}人 ／ 残予算 ${fmtMan(target.budget)}万円）のため、与党たたきの対象となりました！以下の2択から1つを選択してください。`;
+
+    document.getElementById("bash-lose-sub").textContent =
+      `保有支持者（現在${totalSup}人）から最大5人を有権者プールへ戻します（予算は減りません）`;
+
+    const afterPay = target.budget - 120;
+    document.getElementById("bash-pay-sub").innerHTML =
+      afterPay <= 0
+        ? `<strong style="color:#f87171;"> 支払うと残予算が ${afterPay}万円 となり【即破産・脱落】します！</strong>`
+        : `支払後の残予算: <b>${afterPay}万円</b>（支持者${totalSup}人を維持します）`;
+
+    modal.classList.remove("hidden");
+
+    document.getElementById("btn-bash-lose-supporters").onclick = () => {
+      sound.click();
+      modal.classList.add("hidden");
+      effectReports.push(applyBashLose5(target));
+      processNextRulingBashTarget(targets, idx + 1, effectReports, onComplete);
+    };
+
+    document.getElementById("btn-bash-pay-money").onclick = () => {
+      sound.click();
+      modal.classList.add("hidden");
+      effectReports.push(applyBashPay120(target));
+      processNextRulingBashTarget(targets, idx + 1, effectReports, onComplete);
+    };
+  }
+}
+
+function applyBashLose5(player) {
+  const beforeSup = getPlayerTotalSupporters(player);
+  const { totalReturned, returnedByAge } = returnSupportersToPool(player, 5);
+  const afterSup = getPlayerTotalSupporters(player);
+  const breakdown = AGE_GROUPS.filter((g) => returnedByAge[g.key] > 0)
+    .map((g) => `${g.short}世代から-${returnedByAge[g.key]}人`)
+    .join("、");
+  addLog(
+    ` 【与党たたき】${player.code} ${player.name} は「支持者を失う」を選択し、支持者 ${totalReturned}人（${breakdown || "0人"}）をプールへ戻しました。`,
+    "important"
+  );
+  return `
+    <div class="bash-report-item">
+      <div> <strong>対象：</strong> <span class="player-badge p${player.id}-bg">${player.code}</span> <strong>${player.name}</strong></div>
+      <div style="margin-top:4px;"> <strong>選択した対応：</strong> <span style="color:#fca5a5; font-weight:900;">「支持者を5人失う（場に戻す）」</span></div>
+      <div style="margin-top:4px;">
+         <strong>発生した効果：</strong> 保有支持者が <b>${beforeSup}人 → ${afterSup}人（-${totalReturned}人）</b> に減少し、内訳（<b>${breakdown || "なし"}</b>）が有権者プールへ戻されました！（残予算: <b>${fmtMan(player.budget)}万円</b>）
+      </div>
+    </div>
+  `;
+}
+
+function applyBashPay120(player) {
+  const before = player.budget;
+  const currentSup = getPlayerTotalSupporters(player);
+  player.budget -= 120;
+  if (player.budget <= 0) {
+    player.bankrupt = true;
+    player.bankruptTurn = gameState.turn;
+    sound.alert();
+    addLog(
+      ` 【与党たたき】${player.code} ${player.name} は120万円を支払いましたが、残予算が ${fmtMan(player.budget)}万円 となり【破産・脱落】しました！`,
+      "danger"
+    );
+    return `
+      <div class="bash-report-item">
+        <div> <strong>対象：</strong> <span class="player-badge p${player.id}-bg">${player.code}</span> <strong>${player.name}</strong></div>
+        <div style="margin-top:4px;"> <strong>選択した対応：</strong> <span style="color:#fde047; font-weight:900;">「120万円を支払って回避する」</span></div>
+        <div style="margin-top:4px; color:#f87171; font-weight:800;">
+           <strong>発生した効果：</strong> 120万円を支払い、残金が <b>${fmtMan(before)}万円 → ${fmtMan(player.budget)}万円</b> となって【破産・脱落】しました！
+        </div>
+      </div>
+    `;
+  } else {
+    addLog(
+      ` 【与党たたき】${player.code} ${player.name} は 120万円 を支払って支持者喪失を回避しました！（予算: ${fmtMan(before)}万 → ${fmtMan(player.budget)}万円）`,
+      "important"
+    );
+    return `
+      <div class="bash-report-item">
+        <div> <strong>対象：</strong> <span class="player-badge p${player.id}-bg">${player.code}</span> <strong>${player.name}</strong></div>
+        <div style="margin-top:4px;"> <strong>選択した対応：</strong> <span style="color:#fde047; font-weight:900;">「120万円を支払って回避する」</span></div>
+        <div style="margin-top:4px;">
+           <strong>発生した効果：</strong> 支持者（<b>${currentSup}人</b>）の喪失を回避し、残金が <b>${fmtMan(before)}万円 → ${fmtMan(player.budget)}万円（-120万円）</b> に減少しました！
+        </div>
+      </div>
+    `;
+  }
+}
+
+// ==================== じゃんけん勝負処理（1人負けが決まるまで） ====================
+
+const JANKEN_HANDS = [
+  { id: "rock", name: "グー", emoji: "✊" },
+  { id: "scissors", name: "チョキ", emoji: "✌" },
+  { id: "paper", name: "パー", emoji: "✋" },
+];
+
+function openJankenModal(onComplete) {
+  const modal = document.getElementById("modal-janken");
+  modal.classList.remove("hidden");
+
+  let contenders = [...getAlivePlayers()];
+  if (contenders.length <= 1) {
+    modal.classList.add("hidden");
+    onComplete();
+    return;
+  }
+
+  let roundNum = 1;
+
+  function renderJankenRound(statusMessage = "じゃんけんの手を選んでください（または自動勝負）") {
+    const stageEl = document.getElementById("janken-stage");
+    const ctrlEl = document.getElementById("janken-controls");
+
+    stageEl.innerHTML = contenders
+      .map(
+        (p) => `
+        <div class="janken-player-card">
+          <div><span class="player-badge p${p.id}-bg">${p.code}</span> <strong>${p.name}</strong></div>
+          <div class="janken-hand-emoji" id="janken-emoji-${p.id}">❔</div>
+          <div style="font-size:0.78rem; color:var(--text-muted);">予算: ${fmtMan(p.budget)}万円</div>
+        </div>
+      `
+      )
+      .join("");
+
+    const humanContenders = contenders.filter((p) => p.type === "human");
+
+    if (humanContenders.length > 0) {
+      const humanPicks = {};
+      let humanIdx = 0;
+
+      function promptNextHumanJanken() {
+        const curHuman = humanContenders[humanIdx];
+        const needHandoff = humanContenders.length >= 2 && humanIdx > 0;
+        ctrlEl.innerHTML = `
+          <div style="width:100%; text-align:center; margin-bottom:6px; font-weight:700; color:var(--gold);">
+            【第 ${roundNum} 回戦】${needHandoff ? "🔄 操作を交代してください — " : ""}<span class="player-badge p${curHuman.id}-bg">${curHuman.code}</span> ${curHuman.name} の手を選択
+          </div>
+          <button class="btn-primary" data-hand="rock">✊ グーで勝負</button>
+          <button class="btn-primary" data-hand="scissors">✌ チョキで勝負</button>
+          <button class="btn-primary" data-hand="paper">✋ パーで勝負</button>
+        `;
+        ctrlEl.querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            sound.click();
+            humanPicks[curHuman.id] = JANKEN_HANDS.find((h) => h.id === btn.dataset.hand);
+            const emojiEl = document.getElementById(`janken-emoji-${curHuman.id}`);
+            if (emojiEl && humanContenders.length >= 2) {
+              emojiEl.textContent = "✔";
+            }
+            humanIdx++;
+            if (humanIdx < humanContenders.length) {
+              promptNextHumanJanken();
+            } else {
+              resolveJankenThrow(humanPicks);
+            }
+          });
+        });
+      }
+
+      promptNextHumanJanken();
+    } else {
+      ctrlEl.innerHTML = `
+        <div style="width:100%; text-align:center; margin-bottom:6px; font-weight:700; color:var(--gold);">
+          【第 ${roundNum} 回戦】CPU同士のじゃんけん勝負！
+        </div>
+        <button class="btn-primary" id="btn-cpu-janken"> じゃんけんを実行する</button>
+      `;
+      document.getElementById("btn-cpu-janken").onclick = () => {
+        resolveJankenThrow({});
+      };
+    }
+  }
+
+  function resolveJankenThrow(humanPicksMap) {
+    sound.cardPlay();
+    const picks = {};
+    contenders.forEach((p) => {
+      if (p.type === "human" && humanPicksMap && humanPicksMap[p.id]) {
+        picks[p.id] = humanPicksMap[p.id];
+      } else {
+        picks[p.id] = JANKEN_HANDS[Math.floor(Math.random() * 3)];
+      }
+      const emojiEl = document.getElementById(`janken-emoji-${p.id}`);
+      if (emojiEl) {
+        emojiEl.textContent = `${picks[p.id].emoji}`;
+      }
+    });
+
+    // 出た手の種類を集計
+    const distinctHands = [...new Set(Object.values(picks).map((h) => h.id))];
+
+    const ctrlEl = document.getElementById("janken-controls");
+
+    // あいこ判定（全員同じ手、または3すくみ）
+    if (distinctHands.length === 1 || distinctHands.length === 3) {
+      ctrlEl.innerHTML = `
+        <div style="width:100%; text-align:center; color:#fde047; font-weight:800; margin-bottom:6px;">
+           あいこ！1人負けが決まるまで振り直します！
+        </div>
+        <button class="btn-primary" id="btn-janken-retry">もう一度じゃんけん！</button>
+      `;
+      document.getElementById("btn-janken-retry").onclick = () => {
+        roundNum++;
+        renderJankenRound("あいこでしょ！");
+      };
+      return;
+    }
+
+    // 2種類の手が出た場合、どちらの手が負けか判定
+    const [h1, h2] = distinctHands;
+    const beats = { rock: "scissors", scissors: "paper", paper: "rock" };
+    const losingHandId = beats[h1] === h2 ? h2 : h1;
+
+    const losers = contenders.filter((p) => picks[p.id].id === losingHandId);
+
+    if (losers.length === 1) {
+      // 1人負け決定！
+      const loser = losers[0];
+      const before = loser.budget;
+      loser.budget -= 50;
+      let bankruptText = "";
+      if (loser.budget <= 0) {
+        loser.bankrupt = true;
+        loser.bankruptTurn = gameState.turn;
+        sound.alert();
+        bankruptText = ` 残予算が ${fmtMan(loser.budget)}万円 となり【破産・脱落】しました！`;
+        addLog(
+          `✊✌✋ 【じゃんけん勝負】${loser.code} ${loser.name} が1人負けし、50万円を支払って残予算 ${fmtMan(loser.budget)}万円で【破産・脱落】！`,
+          "danger"
+        );
+      } else {
+        addLog(
+          `✊✌✋ 【じゃんけん勝負】${loser.code} ${loser.name} が1人負けし、50万円の資金流出！（予算: ${fmtMan(before)}万 → ${fmtMan(loser.budget)}万円）`,
+          "important"
+        );
+      }
+
+      ctrlEl.innerHTML = `
+        <div style="width:100%; text-align:center; color:#fca5a5; font-weight:900; margin-bottom:8px;">
+           ${loser.code} ${loser.name} の1人負け！ 50万円を支払います（予算 ${fmtMan(before)}万 → ${fmtMan(loser.budget)}万円）${bankruptText}
+        </div>
+        <button class="btn-primary btn-large" id="btn-janken-finish">確認して次へ進む</button>
+      `;
+      document.getElementById("btn-janken-finish").onclick = () => {
+        modal.classList.add("hidden");
+        renderAll();
+        onComplete();
+      };
+    } else {
+      // 2人負け（例：3人中1人勝ち・2人負け）→ 負けた2人で最下位決定戦！
+      contenders = losers;
+      ctrlEl.innerHTML = `
+        <div style="width:100%; text-align:center; color:#fde047; font-weight:800; margin-bottom:6px;">
+           ${losers.map((l) => l.code).join(" と ")} が負け残り！最下位1人を決める決戦じゃんけんを行います！
+        </div>
+        <button class="btn-primary" id="btn-janken-playoff">決戦じゃんけんへ！</button>
+      `;
+      document.getElementById("btn-janken-playoff").onclick = () => {
+        roundNum++;
+        renderJankenRound("最下位1人を決める一騎打ち！");
+      };
+    }
+  }
+
+  renderJankenRound();
+}
+
+// ==================== ターン終了・ゲーム終了判定 ====================
+
+function getBankruptcyEndReason(phaseLabel) {
+  const alive = getAlivePlayers();
+  if (alive.length === 1) {
+    const winner = alive[0];
+    return `${phaseLabel}により2人のプレイヤーが破産・脱落したため、残った ${winner.code} ${winner.name} の勝利となります！`;
+  }
+  if (alive.length === 0) {
+    const maxTurn = Math.max(...gameState.players.map((p) => p.bankruptTurn || 0));
+    const lastBankrupts = gameState.players
+      .filter((p) => (p.bankruptTurn || 0) === maxTurn)
+      .sort((a, b) => b.budget - a.budget || getPlayerTotalSupporters(b) - getPlayerTotalSupporters(a));
+    const winner = lastBankrupts[0];
+    return `${phaseLabel}により同時に破産となったため、マイナス額が最も少ない ${winner.code} ${winner.name}（残金 ${fmtMan(winner.budget)}万円）の勝利となります！`;
+  }
+  return `${phaseLabel}により選挙戦終了となりました。`;
+}
+
+function checkEndOfTurnOrContinue() {
+  renderAll();
+
+  // 1. 2人以上破産チェック（生存者が1人以下なら即座に決着）
+  if (getAlivePlayers().length <= 1) {
+    finishGame(getBankruptcyEndReason("ターンカードイベント"));
+    return;
+  }
+
+  // 2. 終了カードによる最終ターン完了チェック、またはターンカード山札切れ
+  if (
+    (gameState.endCardDrawn && gameState.turn >= gameState.finalTurnNumber) ||
+    gameState.turnDeck.length === 0
+  ) {
+    finishGame(
+      gameState.endCardDrawn
+        ? `終了カードが引かれた次のターン（第 ${gameState.turn} ターン）が終了したため、選挙戦終了となります！`
+        : `全ターンが経過したため、選挙戦終了となります！`
+    );
+    return;
+  }
+
+  // 次のターンへ進む
+  gameState.turn += 1;
+  startTurnPhase1();
+}
+
+function finishGame(reasonText) {
+  gameState.isGameOver = true;
+  sound.fanfare();
+
+  addLog(` 【ゲーム終了】${reasonText}`, "important");
+  renderAll();
+
+  const modal = document.getElementById("modal-gameover");
+  document.getElementById("gameover-reason").textContent = reasonText;
+
+  // ランキング算出：
+  // 1. 生存プレイヤー優先
+  // 2. ともに生存なら 最終獲得支持数 ＞ 残予算
+  // 3. ともに破産なら 破産ターンが遅い順（最後まで残った順） ＞ マイナス額が少ない順（budgetが大きい順） ＞ 支持者数
+  const ranked = [...gameState.players].sort((a, b) => {
+    if (a.bankrupt !== b.bankrupt) return a.bankrupt ? 1 : -1;
+    if (!a.bankrupt) {
+      const scoreA = getPlayerFinalScore(a);
+      const scoreB = getPlayerFinalScore(b);
+      if (scoreB !== scoreA) return scoreB - scoreA;
+      return b.budget - a.budget;
+    } else {
+      const turnDiff = (b.bankruptTurn || 0) - (a.bankruptTurn || 0);
+      if (turnDiff !== 0) return turnDiff;
+      if (b.budget !== a.budget) return b.budget - a.budget;
+      return getPlayerTotalSupporters(b) - getPlayerTotalSupporters(a);
+    }
+  });
+
+  const rankingEl = document.getElementById("gameover-ranking");
+  rankingEl.innerHTML = ranked
+    .map((p, idx) => {
+      const sup = getPlayerTotalSupporters(p);
+      const conv = getPlayerBudgetConvertedSupport(p);
+      const total = sup + conv;
+      const isWinner = idx === 0;
+
+      const ageBreakdown = AGE_GROUPS.map((g) => `${g.short}:${p.supporters[g.key]}人`).join(" / ");
+
+      let rankTitle = `第 ${idx + 1} 位`;
+      if (isWinner && !p.bankrupt) {
+        rankTitle = `★ 優勝（第1位）`;
+      } else if (isWinner && p.bankrupt) {
+        rankTitle = `★ 優勝（第1位・同時破産につきマイナス最小で勝利）`;
+      } else if (p.bankrupt) {
+        rankTitle = ` 第 ${idx + 1} 位（破産・脱落）`;
+      }
+
+      return `
+        <div class="rank-row ${isWinner ? "winner" : ""}">
+          <div>
+            <div style="font-size:1.15rem; font-weight:900;">
+              ${rankTitle}：
+              <span class="player-badge p${p.id}-bg">${p.code}</span> ${p.name}
+            </div>
+            <div style="font-size:0.82rem; color:var(--text-sub); margin-top:4px;">
+              世代別支持内訳：${ageBreakdown}
+            </div>
+          </div>
+          <div style="text-align:right;">
+            ${
+              p.bankrupt
+                ? `
+                  <div style="color:${isWinner ? "#fde047" : "#f87171"}; font-weight:900; font-size:1.15rem;">
+                    残金：${fmtMan(p.budget)} 万円 ${isWinner ? "（マイナス最小）" : ""}
+                  </div>
+                  <div style="font-size:0.82rem; color:var(--text-sub);">
+                    第${p.bankruptTurn}ターン破産 ／ 保有支持者: ${sup}人
+                  </div>
+                `
+                : `
+                  <div style="font-size:1.3rem; font-weight:900; color:#fde047;">
+                    最終支持数：${total} 人
+                  </div>
+                  <div style="font-size:0.82rem; color:var(--text-sub);">
+                    有権者支持 <b>${sup}人</b> ＋ 残金換算支持 <b>${conv}人</b>（残予算 ${fmtMan(p.budget)}万円 ÷ 20万）
+                  </div>
+                `
+            }
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+
+  const winner = ranked[0];
+  const insightEl = document.getElementById("gameover-insight-box");
+  insightEl.innerHTML = `
+    <h4 style="color:var(--gold); margin-bottom:6px;"> ゲームを通じた政治・財政シミュレーション考察</h4>
+    <p>
+      <strong>・人口ピラミッド環境（${gameState.pyramidName}）の影響：</strong>
+      有権者の多いボリュームゾーンを狙う政策ほど効率よく支持を集められる一方、他党との競合による「按分分配」と地盤（政党色）の奪い合いが発生しました。<br/>
+      <strong>・積極財政と財政規律のジレンマ：</strong>
+      ${
+        !winner.bankrupt
+          ? `勝利した <strong>${winner.name}</strong> は、毎ターンの維持コストによる破産を回避しつつ、有権者支持（${getPlayerTotalSupporters(winner)}人）と残金換算支持（+${getPlayerBudgetConvertedSupport(winner)}人）のバランスを最適化して勝利を収めました。`
+          : `同時破産という激しい財政消耗戦の中、マイナス額（負債）を最も小さく抑えた <strong>${winner.name}（残金 ${fmtMan(winner.budget)}万円）</strong> が勝利を収めました。`
+      }
+    </p>
+  `;
+
+  modal.classList.remove("hidden");
+}
+
+// ==================== 按分分配シミュレーター（計算機）初期化 ====================
+
+function initSimulatorModal() {
+  const inputs = [
+    "sim-pool",
+    "sim-p1-req",
+    "sim-p1-sup",
+    "sim-p2-req",
+    "sim-p2-sup",
+    "sim-p3-req",
+    "sim-p3-sup",
+  ];
+
+  function updateSim() {
+    const pool = Math.max(0, Number(document.getElementById("sim-pool").value) || 0);
+    const entries = [
+      {
+        id: 1,
+        code: "P1",
+        name: "プレイヤー1 (P1)",
+        req: Math.max(0, Number(document.getElementById("sim-p1-req").value) || 0),
+        existingSup: Math.max(0, Number(document.getElementById("sim-p1-sup").value) || 0),
+      },
+      {
+        id: 2,
+        code: "P2",
+        name: "プレイヤー2 (P2)",
+        req: Math.max(0, Number(document.getElementById("sim-p2-req").value) || 0),
+        existingSup: Math.max(0, Number(document.getElementById("sim-p2-sup").value) || 0),
+      },
+      {
+        id: 3,
+        code: "P3",
+        name: "プレイヤー3 (P3)",
+        req: Math.max(0, Number(document.getElementById("sim-p3-req").value) || 0),
+        existingSup: Math.max(0, Number(document.getElementById("sim-p3-sup").value) || 0),
+      },
+    ];
+
+    const res = calculateProportionalAllocation(pool, entries);
+    const box = document.getElementById("sim-result-box");
+
+    const rowsHtml = res.results
+      .map(
+        (r) => `
+        <tr>
+          <td><strong>${r.name}</strong></td>
+          <td>${r.req}人</td>
+          <td>${r.existingSup}人</td>
+          <td>${r.theoretical.toFixed(2)}人</td>
+          <td style="font-weight:900; color:var(--gold); font-size:1rem;">${r.allocated}人</td>
+          <td>${r.roundingRule}</td>
+        </tr>
+      `
+      )
+      .join("");
+
+    box.innerHTML = `
+      <div style="margin-bottom:8px; font-weight:800; color:${res.conflict ? "#fdba74" : "#4ade80"};">
+        判定状況：${
+          res.conflict
+            ? " 競合発生（支持者の多い党から順に獲得）"
+            : " 競合なし（プール残数が要求合計以上のため全員満額獲得）"
+        }
+      </div>
+      <div class="table-scroll">
+        <table class="reference-table">
+          <thead>
+            <tr>
+              <th>対象プレイヤー</th>
+              <th>要求数</th>
+              <th>既存支持者数(地盤)</th>
+              <th>参考：按分値(残数×要求÷総要求)</th>
+              <th>獲得支持数</th>
+              <th>取り合いの結果（順位）</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+            <tr style="background:rgba(255,255,255,0.05); font-weight:800;">
+              <td>合計 / プール残留</td>
+              <td>要求計: ${res.totalReq}人</td>
+              <td>-</td>
+              <td>プール残: ${pool}人</td>
+              <td>獲得計: ${res.totalAllocated}人</td>
+              <td>プール残留(端数): <strong>${res.remainedPool}人</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  inputs.forEach((id) => {
+    document.getElementById(id).addEventListener("input", updateSim);
+  });
+
+  // 公式ルールブックの具体例プリセット
+  document.getElementById("sim-ex1").addEventListener("click", () => {
+    document.getElementById("sim-pool").value = 4;
+    document.getElementById("sim-p1-req").value = 3;
+    document.getElementById("sim-p1-sup").value = 5;
+    document.getElementById("sim-p2-req").value = 2;
+    document.getElementById("sim-p2-sup").value = 2;
+    document.getElementById("sim-p3-req").value = 0;
+    document.getElementById("sim-p3-sup").value = 2;
+    updateSim();
+  });
+
+  document.getElementById("sim-ex2").addEventListener("click", () => {
+    document.getElementById("sim-pool").value = 5;
+    document.getElementById("sim-p1-req").value = 2;
+    document.getElementById("sim-p1-sup").value = 3;
+    document.getElementById("sim-p2-req").value = 2;
+    document.getElementById("sim-p2-sup").value = 3;
+    document.getElementById("sim-p3-req").value = 2;
+    document.getElementById("sim-p3-sup").value = 3;
+    updateSim();
+  });
+
+  document.getElementById("sim-ex3").addEventListener("click", () => {
+    document.getElementById("sim-pool").value = 3;
+    document.getElementById("sim-p1-req").value = 3;
+    document.getElementById("sim-p1-sup").value = 2;
+    document.getElementById("sim-p2-req").value = 2;
+    document.getElementById("sim-p2-sup").value = 2;
+    document.getElementById("sim-p3-req").value = 2;
+    document.getElementById("sim-p3-sup").value = 2;
+    updateSim();
+  });
+
+  updateSim();
+}
+
+function populateRulebookTable() {
+  const tbody = document.querySelector("#rulebook-policy-table tbody");
+  if (!tbody) return;
+  const all = [...POLICY_CARDS, PASS_POLICY];
+  tbody.innerHTML = all
+    .map(
+      (c) => `
+      <tr>
+        <td><strong>${c.id}</strong></td>
+        <td><strong>${c.name}</strong></td>
+        <td style="color:${c.cost < 0 ? "#4ade80" : c.cost > 0 ? "#fca5a5" : "#cbd5e1"};">${c.cost}万円</td>
+        <td style="color:${c.upkeep < 0 ? "#4ade80" : c.upkeep > 0 ? "#fca5a5" : "#cbd5e1"};">${c.upkeep}万円</td>
+        <td>${c.gains["-30"]}人</td>
+        <td>${c.gains["30-40"]}人</td>
+        <td>${c.gains["40-50"]}人</td>
+        <td>${c.gains["50-60"]}人</td>
+        <td>${c.gains["60-"]}人</td>
+        <td><strong>${c.maxSupport}人</strong></td>
+        <td>${c.desc}</td>
+      </tr>
+    `
+    )
+    .join("");
+}
+
+// ==================== イベントリスナー＆画面遷移初期化 ====================
+
+document.addEventListener("DOMContentLoaded", () => {
+  populateRulebookTable();
+  initSimulatorModal();
+
+  // 対戦モードプリセット切り替え
+  document.querySelectorAll(".preset-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      sound.click();
+      document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const preset = btn.dataset.preset;
+      if (preset === "1p") {
+        document.getElementById("p1-type").value = "human";
+        document.getElementById("p1-name").value = "プレイヤー1（革新党）";
+        document.getElementById("p2-type").value = "cpu_aggressive";
+        document.getElementById("p2-name").value = "CPU 2（民友党）";
+        document.getElementById("p3-type").value = "cpu_fiscal";
+        document.getElementById("p3-name").value = "CPU 3（未来党）";
+      } else if (preset === "3p") {
+        document.getElementById("p1-type").value = "human";
+        document.getElementById("p1-name").value = "プレイヤー1（青党）";
+        document.getElementById("p2-type").value = "human";
+        document.getElementById("p2-name").value = "プレイヤー2（橙党）";
+        document.getElementById("p3-type").value = "human";
+        document.getElementById("p3-name").value = "プレイヤー3（緑党）";
+      }
+    });
+  });
+
+  // ピラミッド選択ラジオカードのハイライト
+  document.querySelectorAll(".pyramid-option").forEach((label) => {
+    label.addEventListener("click", () => {
+      document.querySelectorAll(".pyramid-option").forEach((l) => l.classList.remove("selected"));
+      label.classList.add("selected");
+    });
+  });
+
+  // ゲーム開始ボタン
+  document.getElementById("btn-start-game").addEventListener("click", () => {
+    sound.click();
+    startNewGameFromSetup(false);
+  });
+
+  // チュートリアル開始ボタン（3箇所）
+  ["btn-start-tutorial", "btn-start-tutorial-hero", "btn-start-tutorial-nav"].forEach((btnId) => {
+    const el = document.getElementById(btnId);
+    if (el) {
+      el.addEventListener("click", () => {
+        sound.click();
+        document.getElementById("modal-gameover").classList.add("hidden");
+        startNewGameFromSetup(true);
+      });
+    }
+  });
+
+  // ヘッダーボタン群
+  document.getElementById("btn-open-simulator").addEventListener("click", () => {
+    sound.click();
+    document.getElementById("modal-simulator").classList.remove("hidden");
+  });
+
+  document.getElementById("btn-open-rulebook").addEventListener("click", () => {
+    sound.click();
+    document.getElementById("modal-rulebook").classList.remove("hidden");
+  });
+
+  document.getElementById("btn-toggle-sound").addEventListener("click", (e) => {
+    sound.enabled = !sound.enabled;
+    e.currentTarget.textContent = sound.enabled ? " 音: ON" : " 音: OFF";
+    if (sound.enabled) sound.click();
+  });
+
+  // 期待利得表示のON/OFF切り替え（ヘッダーボタン＆初期設定チェックボックス連動）
+  const btnToggleProfit = document.getElementById("btn-toggle-profit");
+  if (btnToggleProfit) {
+    btnToggleProfit.addEventListener("click", () => {
+      sound.click();
+      showExpectedProfit = !showExpectedProfit;
+      updateExpectedProfitToggleUI();
+      if (gameState) {
+        if (gameState.phase === 3) {
+          const focused = getFocusedPlayer();
+          if (focused && focused.type === "human") {
+            renderHumanHandSelection(focused);
+            return;
+          }
+        }
+        renderPermanentHandPanel();
+      }
+    });
+  }
+
+  const chkShowProfit = document.getElementById("chk-show-expected-profit");
+  if (chkShowProfit) {
+    chkShowProfit.addEventListener("change", (e) => {
+      sound.click();
+      showExpectedProfit = Boolean(e.target.checked);
+      updateExpectedProfitToggleUI();
+      if (gameState) {
+        renderPermanentHandPanel();
+      }
+    });
+  }
+  updateExpectedProfitToggleUI();
+
+  document.getElementById("btn-back-title").addEventListener("click", () => {
+    sound.click();
+    returnToTitleScreen();
+  });
+
+  // モーダル閉じるボタン
+  document.querySelectorAll(".modal-close-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      sound.click();
+      const targetId = btn.dataset.close;
+      document.getElementById(targetId).classList.add("hidden");
+    });
+  });
+
+  // ゲーム終了モーダル内のボタン
+  document.getElementById("btn-rematch").addEventListener("click", () => {
+    sound.click();
+    document.getElementById("modal-gameover").classList.add("hidden");
+    startNewGameFromSetup(false);
+  });
+
+  document.getElementById("btn-gameover-to-title").addEventListener("click", () => {
+    sound.click();
+    document.getElementById("modal-gameover").classList.add("hidden");
+    returnToTitleScreen();
+  });
+});
+
+function startNewGameFromSetup(isTutorial = false) {
+  const chkShowProfit = document.getElementById("chk-show-expected-profit");
+  if (isTutorial) {
+    showExpectedProfit = true;
+  } else if (chkShowProfit) {
+    showExpectedProfit = Boolean(chkShowProfit.checked);
+  }
+  updateExpectedProfitToggleUI();
+
+  const chkDrawImp = document.getElementById("chk-draw-improvement");
+  const drawImprovementEnabled = isTutorial ? true : chkDrawImp ? Boolean(chkDrawImp.checked) : true;
+
+  const pyramidRadio = document.querySelector('input[name="pyramid-type"]:checked');
+  const pyramidType = isTutorial ? "flat" : pyramidRadio ? pyramidRadio.value : "flat";
+
+  const config = {
+    isTutorial,
+    drawImprovementEnabled,
+    pyramidType,
+    players: isTutorial
+      ? [
+          { name: "あなた（革新党）", type: "human" },
+          { name: "CPU 2（民友党）", type: "cpu_aggressive" },
+          { name: "CPU 3（未来党）", type: "cpu_fiscal" },
+        ]
+      : [
+          {
+            name: document.getElementById("p1-name").value.trim() || "プレイヤー1",
+            type: document.getElementById("p1-type").value,
+          },
+          {
+            name: document.getElementById("p2-name").value.trim() || "プレイヤー2",
+            type: document.getElementById("p2-type").value,
+          },
+          {
+            name: document.getElementById("p3-name").value.trim() || "プレイヤー3",
+            type: document.getElementById("p3-type").value,
+          },
+        ],
+  };
+
+  gameState = createInitialGameState(config);
+
+  document.getElementById("screen-setup").classList.remove("active");
+  document.getElementById("screen-game").classList.add("active");
+  document.getElementById("btn-back-title").classList.remove("hidden");
+
+  addLog(
+    isTutorial
+      ? ` チュートリアルモード開始！ガイドに従って3ターンの模擬選挙戦を体験しましょう。`
+      : ` 選挙戦スタート！環境「${gameState.pyramidName}」／ 初期予算200万円・初期手札3枚が配られました。`,
+    "important"
+  );
+
+  startTurnPhase1();
+}
+
+function returnToTitleScreen() {
+  document.getElementById("screen-game").classList.remove("active");
+  document.getElementById("screen-setup").classList.add("active");
+  document.getElementById("btn-back-title").classList.add("hidden");
+}
+
+</script>
+</body>
+</html>
